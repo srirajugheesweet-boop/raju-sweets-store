@@ -63,8 +63,17 @@ const PlaceholderPage = ({ title }) => (
 // Only mount admin keyboard cleanup modal on authenticated app routes, never on public invoice view
 const AppExtras = () => {
   const location = useLocation();
-  if (location.pathname.startsWith('/appinvoices')) return null;
+  if (location.pathname.toLowerCase().startsWith('/appinvoices')) return null;
   return <BulkOrderCleanupModal />;
+};
+
+// Catch /appinvoices<id> (even without slash) publicly without redirecting to /login
+const FallbackRouteHandler = () => {
+  const location = useLocation();
+  if (location.pathname.toLowerCase().startsWith('/appinvoices')) {
+    return <PublicInvoice />;
+  }
+  return <Navigate to="/" replace />;
 };
 
 function App() {
@@ -160,7 +169,7 @@ function App() {
           <Route path="/documents" element={<ProtectedRoute><PlaceholderPage title="Documents" /></ProtectedRoute>} />
 
           {/* Fallback */}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<FallbackRouteHandler />} />
         </Routes>
       </Router>
       </PrinterProvider>

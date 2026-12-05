@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useLocation } from 'react-router-dom';
 import {
   FileText,
   Receipt,
@@ -42,7 +42,11 @@ const extractDateObj = (record) => {
 
 const PublicInvoice = () => {
   const params = useParams();
-  const rawId = params.invoiceId || params['*'] || '';
+  const location = useLocation();
+  const rawId =
+    params.invoiceId ||
+    params['*'] ||
+    location.pathname.replace(/^\/appinvoices\/?/i, '');
   const decodedId = decodeURIComponent(rawId).replace(/^\/+|\/+$/g, '').trim();
 
   const [loading, setLoading] = useState(true);
@@ -263,6 +267,27 @@ const PublicInvoice = () => {
   const handlePrint = () => {
     window.print();
   };
+
+  // Inject @page { margin: 0 } strictly for this page to hide browser print header (date/title) & footer (URL)
+  useEffect(() => {
+    const styleId = 'public-invoice-page-print-style';
+    let styleEl = document.getElementById(styleId);
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = styleId;
+      document.head.appendChild(styleEl);
+    }
+
+    styleEl.textContent =
+      activeTab === 'thermal'
+        ? `@media print { @page { size: 80mm auto; margin: 0 !important; } }`
+        : `@media print { @page { size: A4 portrait; margin: 0 !important; } }`;
+
+    return () => {
+      const existing = document.getElementById(styleId);
+      if (existing) existing.remove();
+    };
+  }, [activeTab]);
 
   // --- Loading View ---
   if (loading) {
