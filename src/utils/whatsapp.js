@@ -14,7 +14,7 @@ export const triggerWhatsAppOrderReady = async (order) => {
     const totalAmt = Number(order.totalAmount || 0);
     const recAmt = Number(order.receivedAmount || 0);
     const balance = Math.max(0, totalAmt - recAmt);
-    const pendingAmount = `Rs.${balance.toFixed(2)}`;
+    const pendingAmount = `₹${balance.toFixed(2)}`;
     
     let paymentStatus = 'Pending';
     if (order.paymentStatus) {
