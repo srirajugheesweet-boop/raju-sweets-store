@@ -1297,7 +1297,7 @@
   border: 1px solid #a7f3d0;
 }
 
-/* Spin animation for QZ Tray connecting state */
+/* Spin animation for connecting state */
 @keyframes spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }

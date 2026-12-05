@@ -19,7 +19,7 @@ import {
   X,
   Search
 } from 'lucide-react';
-import { printRawToQZ, getLogoESCPOS } from '../../utils/qzTray';
+import { getLogoESCPOS } from '../../utils/printReceiptHelper';
 import { usePrinter } from '../../context/PrinterContext';
 import { db } from '../../config/firebase';
 import {
@@ -99,32 +99,24 @@ const PUnitPortal = () => {
   const {
     bluetoothConnected,
     connectedDevice,
-    qzConnected,
-    selectedQZPrinter,
     webUsbConnected,
     webUsbDevice,
     handleWebUSBConnect,
     disconnectWebUSB,
     printRawBLE,
-    printRawUSB,
     printRawWebUSB,
     printHTMLContent,
     handleBluetoothConnect,
-    disconnectPrinter,
-    connectQZTray,
-    qzConnecting,
-    qzConnectTimer,
-    setShowQZModal,
-    disconnectQZTray
+    disconnectPrinter
   } = usePrinter();
 
   const getPrinterWidthParams = () => {
-    // Default to 80mm (48 chars, 384 dots width for QZ/BLE image)
+    // Default to 80mm (48 chars, 384 dots width for WebUSB/BLE image)
     let charsPerLine = 48;
     let qrWidth = 384; 
 
-    // Check if Bluetooth device name or USB printer name indicates 58mm (2-inch)
-    const printerName = bluetoothConnected ? connectedDevice : (qzConnected ? selectedQZPrinter : '');
+    // Check if Bluetooth device name or WebUSB printer name indicates 58mm (2-inch)
+    const printerName = bluetoothConnected ? connectedDevice : (webUsbConnected ? webUsbDevice : '');
     
     if (printerName && /58mm|58|mini|mobile|handheld/i.test(printerName)) {
       charsPerLine = 32;
@@ -388,8 +380,6 @@ const PUnitPortal = () => {
       printDirectToWebUSB(order, boxesList, notes);
     } else if (bluetoothConnected) {
       printDirectToBluetooth(order, boxesList, notes);
-    } else if (qzConnected && selectedQZPrinter) {
-      printDirectToQZ(order, boxesList, notes);
     } else {
       handlePrintBoxes(order, boxesList, notes);
     }
@@ -494,115 +484,6 @@ const PUnitPortal = () => {
       console.error("WebUSB print error: ", err);
       toast.dismiss('webusb-print-job');
       toast.error(`Failed to print via WebUSB (${err.message || 'Error'}). Opening system print fallback...`, { duration: 6000 });
-      handlePrintBoxes(order, boxesList, notes);
-    }
-  };
-
-  const printDirectToQZ = async (order, boxesList, notes = '') => {
-    toast.loading("Sending print job to USB printer via QZ Tray...", { id: 'qz-print-job' });
-    try {
-      const { charsPerLine, qrWidth } = getPrinterWidthParams();
-      const separator = "-".repeat(charsPerLine) + "\n";
-
-      for (const box of boxesList) {
-        const encoder = new TextEncoder();
-
-        const INIT = new Uint8Array([0x1b, 0x40]);
-        const CENTER = new Uint8Array([0x1b, 0x61, 0x01]);
-        const LEFT = new Uint8Array([0x1b, 0x61, 0x00]);
-        const DOUBLE_SIZE = new Uint8Array([0x1d, 0x21, 0x11]);
-        const NORMAL_SIZE = new Uint8Array([0x1d, 0x21, 0x00]);
-
-        let bytes = [];
-        bytes.push(...INIT);
-        bytes.push(...CENTER);
-        bytes.push(...DOUBLE_SIZE);
-        bytes.push(...encoder.encode("RAJU GHEE SWEETS\n"));
-        bytes.push(...NORMAL_SIZE);
-        bytes.push(...encoder.encode("Quality Sweets & Savouries\n"));
-        bytes.push(...encoder.encode(separator));
-
-        bytes.push(...DOUBLE_SIZE);
-        bytes.push(...encoder.encode(`BOX ${box.boxNum} OF ${boxesList.length}\n`));
-        bytes.push(...NORMAL_SIZE);
-        bytes.push(...encoder.encode(separator));
-
-        bytes.push(...LEFT);
-        bytes.push(...encoder.encode(`Order ID: ${order.serialNumber ? `S${order.serialNumber}-${order.orderId}` : `#${order.orderId}`}\n`));
-        bytes.push(...encoder.encode(`Store: ${order.storeName || 'Outlet Store'}\n`));
-        bytes.push(...encoder.encode(`Date: ${formatToDDMMYYYY(new Date())}\n`));
-        bytes.push(...encoder.encode(`Customer: ${order.customerName}\n`));
-        bytes.push(...encoder.encode(`Phone: ${order.customerPhone || 'N/A'}\n`));
-        bytes.push(...encoder.encode(separator));
-
-        bytes.push(...encoder.encode("Order Items:\n"));
-        if (order.items && order.items.length > 0) {
-          order.items.forEach(item => {
-            const itemQtyStr = `${item.quantity} ${item.unit === 'Weight' ? 'kg' : 'pcs'}`;
-            const maxNameLen = charsPerLine - itemQtyStr.length - 2;
-            let nameToPrint = item.name;
-            if (nameToPrint.length > maxNameLen) {
-              nameToPrint = nameToPrint.substring(0, maxNameLen - 3) + "...";
-            }
-            const dotsCount = charsPerLine - nameToPrint.length - itemQtyStr.length;
-            const lineStr = `${nameToPrint}${".".repeat(Math.max(1, dotsCount))}${itemQtyStr}\n`;
-            bytes.push(...encoder.encode(lineStr));
-          });
-        } else {
-          bytes.push(...encoder.encode("No items found\n"));
-        }
-        bytes.push(...encoder.encode(separator));
-
-        bytes.push(...encoder.encode("Items in Box:\n"));
-        bytes.push(...encoder.encode(`${box.contents}\n`));
-
-        if (notes) {
-          bytes.push(...encoder.encode(separator));
-          bytes.push(...encoder.encode(`Note: ${notes}\n`));
-        }
-
-        bytes.push(...encoder.encode(separator));
-
-        // --- Dynamic ESC/POS QR Code Rasterization ---
-        const boxIdToUse = box.id || `box_${Date.now()}_${box.boxNum}_${Math.random()}`;
-        const qrDataUrl = window.location.origin + '/scan-box/' + order.id + '/' + boxIdToUse;
-        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=${qrWidth}x${qrWidth}&data=${encodeURIComponent(qrDataUrl)}`;
-
-        try {
-          const qrBytes = await getLogoESCPOS(qrImgUrl, qrWidth); // Scale to dynamic width for maximum physical size
-          if (qrBytes && qrBytes.length > 0) {
-            bytes.push(...CENTER);
-            bytes.push(...qrBytes);
-            bytes.push(...encoder.encode("\nScan to Receive at Store\n"));
-            bytes.push(...encoder.encode(separator));
-          }
-        } catch (qrErr) {
-          console.error("ESCPOS QR generation error:", qrErr);
-        }
-
-        bytes.push(...CENTER);
-        bytes.push(...encoder.encode(`Packed by Unit: ${pUnitDetails?.name || id || 'Facility'}\n`));
-        bytes.push(...encoder.encode("Thank you for your order!\n\n"));
-
-        const CUT = new Uint8Array([0x1d, 0x56, 0x41, 0x00]);
-        bytes.push(...CUT);
-
-        const dataArray = new Uint8Array(bytes);
-        await printRawUSB(dataArray);
-        await new Promise(resolve => setTimeout(resolve, 800)); // wait between boxes
-      }
-      toast.dismiss('qz-print-job');
-      toast.success("Printed successfully to USB printer!");
-    } catch (err) {
-      console.error("QZ USB print error: ", err);
-      toast.dismiss('qz-print-job');
-      let errorMsg = "Failed to print to USB";
-      if (err.message && err.message.includes("not accepting job")) {
-        errorMsg = "Printer is offline or paused. Please check Windows Print Queue settings";
-      } else if (err.message) {
-        errorMsg = err.message;
-      }
-      toast.error(`${errorMsg}. Opening system print fallback...`, { duration: 6000 });
       handlePrintBoxes(order, boxesList, notes);
     }
   };
@@ -1281,15 +1162,6 @@ const PUnitPortal = () => {
                         BT: {bluetoothConnected ? connectedDevice : 'Not Connected'}
                       </span>
                     </div>
-                    {/* Divider */}
-                    <div style={{ width: '1px', height: '20px', background: '#e2e8f0' }}></div>
-                    {/* QZ USB Status */}
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: qzConnected ? '#3b82f6' : '#cbd5e1', boxShadow: qzConnected ? '0 0 8px #3b82f6' : 'none', flexShrink: 0 }}></div>
-                      <span style={{ fontSize: '12px', fontWeight: '700', color: '#1e293b' }}>
-                        USB: {qzConnected ? (selectedQZPrinter || 'No printer selected') : 'Not Connected'}
-                      </span>
-                    </div>
                   </div>
                   <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                     {/* WebUSB Button */}
@@ -1314,19 +1186,6 @@ const PUnitPortal = () => {
                       <button type="button" onClick={handleBluetoothConnect}
                         style={{ background: 'var(--primary-color)', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
                         <Bluetooth size={12} /> Connect BT
-                      </button>
-                    )}
-                    {/* QZ USB Button */}
-                    {qzConnected ? (
-                      <button type="button" onClick={() => setShowQZModal(true)}
-                        style={{ background: '#2563eb', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <Usb size={12} /> Change USB Printer
-                      </button>
-                    ) : (
-                      <button type="button" onClick={connectQZTray} disabled={qzConnecting}
-                        style={{ background: '#3b82f6', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: '700', cursor: qzConnecting ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', gap: '4px', opacity: qzConnecting ? 0.7 : 1 }}>
-                        {qzConnecting ? <RefreshCw size={12} className="spin-icon" /> : <Usb size={12} />}
-                        {qzConnecting ? 'Connecting...' : 'Connect USB'}
                       </button>
                     )}
                   </div>

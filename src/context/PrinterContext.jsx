@@ -1,84 +1,24 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { connectQZ, disconnectQZ, listQZPrinters, printRawToQZ } from '../utils/qzTray';
+import React, { createContext, useContext, useState, useRef } from 'react';
 import { buildReceiptESCPOS, buildOrderESCPOS } from '../utils/printReceiptHelper';
 import toast from 'react-hot-toast';
 
 const PrinterContext = createContext(null);
 
-// Helper to filter out virtual PDF/Fax printers and pick real thermal label printers
-export const findBestThermalPrinter = (printers = []) => {
-  if (!Array.isArray(printers) || printers.length === 0) return '';
-
-  // 1. Preferred keywords (label, sticker, barcode, tsc, tvs, zebra, xprinter, etc.)
-  const preferred = printers.find(p =>
-    /label|sticker|barcode|tsc|tvs|zebra|xprinter|godex|bixolon|epson|star|citizen|thermal|pos|receipt|58mm|80mm/i.test(p)
-  );
-  if (preferred) return preferred;
-
-  // 2. Second preference: any printer that is NOT a virtual PDF/Fax/OneNote printer
-  const realPrinter = printers.find(p =>
-    !/pdf|fax|onenote|xps|document writer|microsoft|virtual/i.test(p)
-  );
-  if (realPrinter) return realPrinter;
-
-  return printers[0] || '';
-};
-
 export const PrinterProvider = ({ children }) => {
   const [bluetoothConnected, setBluetoothConnected] = useState(false);
   const [connectedDevice, setConnectedDevice] = useState(null);
-  const [qzConnected, setQzConnected] = useState(false);
-  const [qzPrinters, setQzPrinters] = useState([]);
-  const [selectedQZPrinter, setSelectedQZPrinter] = useState(
-    localStorage.getItem('selectedQZPrinter') || ''
-  );
 
   const [isScanningBt, setIsScanningBt] = useState(false);
   const [btDevices, setBtDevices] = useState([]);
   const [connectingBtDevice, setConnectingBtDevice] = useState(null);
   const [showBluetoothModal, setShowBluetoothModal] = useState(false);
-  const [showQZModal, setShowQZModal] = useState(false);
-  const [showQZSetupGuide, setShowQZSetupGuide] = useState(false);
-  const [qzConnecting, setQzConnecting] = useState(false);
-  const [qzConnectTimer, setQzConnectTimer] = useState(0);
 
   const printerCharacteristicRef = useRef(null);
-  const qzTimerRef = useRef(null);
-
-  // Auto-connect QZ Tray if a printer selection was previously confirmed
-  useEffect(() => {
-    const savedPrinter = localStorage.getItem('selectedQZPrinter');
-    const autoConnect = async () => {
-      try {
-        await connectQZ();
-        const printers = await listQZPrinters();
-        setQzPrinters(printers);
-        setQzConnected(true);
-        if (savedPrinter && printers.includes(savedPrinter)) {
-          setSelectedQZPrinter(savedPrinter);
-        } else {
-          const best = findBestThermalPrinter(printers);
-          setSelectedQZPrinter(best);
-          if (best) localStorage.setItem('selectedQZPrinter', best);
-        }
-      } catch (_) {
-        // Silent fail on auto-connect, wait for manual user trigger
-      }
-    };
-    autoConnect();
-  }, []);
-
-  // Cleanup timers on unmount
-  useEffect(() => {
-    return () => {
-      if (qzTimerRef.current) clearInterval(qzTimerRef.current);
-    };
-  }, []);
 
   // --- Bluetooth Connection Operations ---
   const handleBluetoothConnect = async () => {
     if (!navigator.bluetooth) {
-      toast.error("Web Bluetooth is not supported on this browser/platform. Please use Chrome/Edge or USB QZ Tray.");
+      toast.error("Web Bluetooth is not supported on this browser/platform. Please use Chrome/Edge or WebUSB.");
       return;
     }
 
@@ -216,53 +156,6 @@ export const PrinterProvider = ({ children }) => {
     printerCharacteristicRef.current = null;
   };
 
-  // --- QZ Tray USB Printer Operations ---
-  const connectQZTray = async () => {
-    setQzConnecting(true);
-    setQzConnectTimer(0);
-    qzTimerRef.current = setInterval(() => {
-      setQzConnectTimer(prev => prev + 1);
-    }, 1000);
-    try {
-      await connectQZ();
-      const printers = await listQZPrinters();
-      setQzPrinters(printers);
-      setQzConnected(true);
-      const best = findBestThermalPrinter(printers);
-      const defaultPrinter = (selectedQZPrinter && printers.includes(selectedQZPrinter)) ? selectedQZPrinter : best;
-      setSelectedQZPrinter(defaultPrinter);
-      localStorage.setItem('selectedQZPrinter', defaultPrinter);
-      setShowQZModal(true);
-      toast.success(`QZ Tray connected! Found ${printers.length} printer(s). Default: ${defaultPrinter}`);
-    } catch (err) {
-      console.error('QZ Tray connect error:', err);
-      setQzConnected(false);
-      setShowQZSetupGuide(true);
-    } finally {
-      clearInterval(qzTimerRef.current);
-      setQzConnecting(false);
-      setQzConnectTimer(0);
-    }
-  };
-
-  const confirmQZPrinter = (printerName) => {
-    setSelectedQZPrinter(printerName);
-    localStorage.setItem('selectedQZPrinter', printerName);
-    setShowQZModal(false);
-    toast.success(`Confirmed USB Printer: ${printerName}`);
-  };
-
-  const disconnectQZTray = async () => {
-    try {
-      await disconnectQZ();
-    } catch (_) { }
-    setQzConnected(false);
-    setQzPrinters([]);
-    setSelectedQZPrinter('');
-    localStorage.removeItem('selectedQZPrinter');
-    toast.success("Disconnected from QZ Tray USB service.");
-  };
-
   // --- Global Print Output Triggers (Hardware writers) ---
   const printRawBLE = async (dataBytes) => {
     const ch = printerCharacteristicRef.current;
@@ -282,13 +175,6 @@ export const PrinterProvider = ({ children }) => {
       }
       await new Promise(resolve => setTimeout(resolve, 25));
     }
-  };
-
-  const printRawUSB = async (dataBytes) => {
-    if (!selectedQZPrinter) {
-      throw new Error("No USB printer selected.");
-    }
-    await printRawToQZ(selectedQZPrinter, dataBytes);
   };
 
   // Helper to safely configure WebUSB device and locate bulk OUT endpoint
@@ -348,7 +234,7 @@ export const PrinterProvider = ({ children }) => {
       } catch (claimErr) {
         console.warn("claimInterface note (might be in use by OS):", claimErr);
         if (claimErr.name === 'SecurityError' || claimErr.message?.includes('claim') || claimErr.message?.includes('access')) {
-          throw new Error("This USB printer is locked by the OS printer driver. Please use 'QZ Tray' or the system print dialog to print to this printer.");
+          throw new Error("This USB printer is locked by the OS printer driver. Please use the system print dialog or unbind the OS driver to use WebUSB.");
         }
       }
     }
@@ -567,10 +453,6 @@ export const PrinterProvider = ({ children }) => {
     if (!wifiPrinterIp || !wifiConnected) {
       throw new Error("Wi-Fi printer is not connected.");
     }
-    if (qzConnected && selectedQZPrinter) {
-      await printRawToQZ(selectedQZPrinter, dataBytes);
-      return;
-    }
     try {
       const response = await fetch(`http://${wifiPrinterIp}:9100`, {
         method: 'POST',
@@ -689,24 +571,7 @@ export const PrinterProvider = ({ children }) => {
       }
     }
 
-    // 4. QZ Tray USB printer connected → use QZ
-    if (qzConnected && selectedQZPrinter) {
-      const escBytes = getEscBytes();
-      if (escBytes) {
-        try {
-          toast.loading('Printing via QZ Tray USB...', { id: 'smart-print' });
-          await printRawToQZ(selectedQZPrinter, Array.from(escBytes));
-          toast.dismiss('smart-print');
-          toast.success('Receipt printed via USB!');
-          return true;
-        } catch (err) {
-          toast.dismiss('smart-print');
-          console.error('QZ print error:', err);
-        }
-      }
-    }
-
-    // 5. Fallback: browser print dialog (isolated iframe)
+    // 4. Fallback: browser print dialog (isolated iframe)
     return printHTMLContent(htmlContent);
   };
 
@@ -715,9 +580,6 @@ export const PrinterProvider = ({ children }) => {
       value={{
         bluetoothConnected,
         connectedDevice,
-        qzConnected,
-        qzPrinters,
-        selectedQZPrinter,
         inbuiltPOSActive,
         showPOSModal,
         webUsbConnected,
@@ -726,14 +588,8 @@ export const PrinterProvider = ({ children }) => {
         btDevices,
         connectingBtDevice,
         showBluetoothModal,
-        showQZModal,
-        showQZSetupGuide,
-        qzConnecting,
-        qzConnectTimer,
         setShowBluetoothModal,
-        setShowQZModal,
         setShowPOSModal,
-        setShowQZSetupGuide,
         wifiConnected,
         wifiPrinterIp,
         showWifiModal,
@@ -746,7 +602,6 @@ export const PrinterProvider = ({ children }) => {
         restartBtScan,
         connectBtDevice,
         disconnectPrinter,
-        connectQZTray,
         toggleInbuiltPOS,
         cancelPOSMode,
         enablePOSMode,
@@ -754,15 +609,12 @@ export const PrinterProvider = ({ children }) => {
         printInbuiltPOS,
         handleWebUSBConnect,
         disconnectWebUSB,
-        webUsbConnected,
-        webUsbDevice,
         testInbuiltPOSPrint,
         webSerialConnected,
         webSerialPort,
         handleWebSerialConnect,
         printRawWebSerial,
         printRawBLE,
-        printRawUSB,
         printRawWebUSB,
         printHTMLContent: smartPrint
       }}

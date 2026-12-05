@@ -690,10 +690,7 @@ const Orders = () => {
   // Shared Global Printer Connections
   const {
     bluetoothConnected,
-    qzConnected,
-    selectedQZPrinter,
     printRawBLE,
-    printRawUSB,
     printHTMLContent
   } = usePrinter();
 

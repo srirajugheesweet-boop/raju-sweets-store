@@ -72,17 +72,6 @@ const getDateOffsetISO = (baseDateStr, days) => {
 
 const CustomBarcode = () => {
   const { 
-    qzConnected, 
-    qzPrinters,
-    selectedQZPrinter, 
-    showQZModal,
-    showQZSetupGuide,
-    setShowQZModal,
-    setShowQZSetupGuide,
-    connectQZTray, 
-    confirmQZPrinter,
-    disconnectQZTray,
-    printRawUSB,
     printHTMLContent,
     webUsbConnected,
     webUsbDevice,
@@ -454,25 +443,7 @@ TEXT ${15 + x2}, ${135 + y2}, "3", 0, 1, 1, "PRICE: Rs.${col2.price}/-"
       }
     }
 
-    // 2. If QZ Tray desktop printer is connected -> print directly via QZ Tray
-    if (qzConnected && selectedQZPrinter) {
-      const toastId = toast.loading(`Printing ${copyQty} sticker(s) to ${selectedQZPrinter}...`);
-      try {
-        const stickerItems = getStickersList(false);
-        const tsplCode = buildTSPLBuffer(stickerItems);
-        const encoder = new TextEncoder();
-        await printRawUSB(encoder.encode(tsplCode));
-        toast.success(`Printed ${copyQty} sticker(s) via USB printer!`, { id: toastId });
-        return;
-      } catch (err) {
-        console.error("QZ USB Print Error:", err);
-        toast.error(`Printer notice: ${err.message || 'Check printer'}. Opening print dialog...`, { id: toastId });
-        setTimeout(() => printStickersViaIframe(false), 200);
-        return;
-      }
-    }
-
-    // 3. Fallback: Windows Printer Driver Print dialog
+    // 2. Fallback: Windows Printer Driver Print dialog
     toast("Opening Windows Print dialog...", { icon: '🖨️' });
     setTimeout(() => {
       printStickersViaIframe(false);
@@ -523,20 +494,6 @@ TEXT ${15 + x2}, ${135 + y2}, "3", 0, 1, 1, "PRICE: Rs.${col2.price}/-"
         toast.error(`WebUSB error: ${err.message}. Opening print dialog...`, { id: toastId });
         setTimeout(() => printStickersViaIframe(true), 200);
         return;
-      }
-    }
-
-    if (qzConnected && selectedQZPrinter) {
-      const toastId = toast.loading(`Printing ${totalCount} batch stickers to ${selectedQZPrinter}...`);
-      try {
-        const flattenedStickers = getStickersList(true);
-        const tsplCode = buildTSPLBuffer(flattenedStickers);
-        const encoder = new TextEncoder();
-        await printRawUSB(encoder.encode(tsplCode));
-        toast.success(`Printed ${totalCount} stickers successfully!`, { id: toastId });
-        return;
-      } catch (err) {
-        console.error("Batch Print Error:", err);
       }
     }
 
@@ -602,19 +559,17 @@ TEXT ${15 + x2}, ${135 + y2}, "3", 0, 1, 1, "PRICE: Rs.${col2.price}/-"
       {/* Connection Status Banner */}
       <div className="custom-barcode-usb-banner">
         <div className="custom-barcode-banner-info">
-          <div className={`custom-barcode-status-dot ${webUsbConnected || qzConnected ? 'active' : 'inactive'}`} />
+          <div className={`custom-barcode-status-dot ${webUsbConnected ? 'active' : 'inactive'}`} />
           <div>
             <h4 className="custom-barcode-banner-title">
               {webUsbConnected 
                 ? `Connected: ${webUsbDevice || 'WebUSB Thermal Printer'}`
-                : qzConnected && selectedQZPrinter
-                  ? `Connected: ${selectedQZPrinter}`
-                  : 'Printer Ready (WebUSB / Windows Driver)'}
+                : 'Printer Ready (WebUSB / Windows Driver)'}
             </h4>
             <p className="custom-barcode-banner-sub">
-              {webUsbConnected || qzConnected 
+              {webUsbConnected 
                 ? 'High-speed thermal sticker printing directly to your connected device.' 
-                : 'Click "Pair WebUSB" for driverless USB print, or use standard Windows Print Driver.'}
+                : 'Click "Connect USB Printer" for driverless WebUSB print, or use standard Windows Print Driver.'}
             </p>
           </div>
         </div>
@@ -627,16 +582,6 @@ TEXT ${15 + x2}, ${135 + y2}, "3", 0, 1, 1, "PRICE: Rs.${col2.price}/-"
           ) : (
             <button className="barcode-btn barcode-btn-webusb" onClick={handleWebUSBConnect}>
               <Usb size={14} /> Connect USB Printer
-            </button>
-          )}
-
-          {qzConnected ? (
-            <button className="barcode-btn barcode-btn-secondary" onClick={() => setShowQZModal(true)}>
-              <Settings2 size={14} /> Printer Settings
-            </button>
-          ) : (
-            <button className="barcode-btn barcode-btn-secondary" onClick={() => setShowQZSetupGuide(true)}>
-              <HelpCircle size={14} /> Setup Guide
             </button>
           )}
         </div>
@@ -1007,122 +952,6 @@ TEXT ${15 + x2}, ${135 + y2}, "3", 0, 1, 1, "PRICE: Rs.${col2.price}/-"
         </div>
 
       </div>
-
-      {/* Printer Selection Modal */}
-      <AnimatePresence>
-        {showQZModal && createPortal(
-          <div className="modal-overlay" style={{ zIndex: 9999 }} onClick={() => setShowQZModal(false)}>
-            <motion.div
-              className="custom-modal"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              style={{ maxWidth: '420px', width: '95%' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="modal-icon-box" style={{ background: '#eff6ff', color: '#2563eb' }}>
-                <Usb size={28} />
-              </div>
-              <h3 className="modal-title">Select USB Thermal Printer</h3>
-
-              <div style={{ margin: '15px 0', textAlign: 'left' }}>
-                <label style={{ fontSize: '12px', fontWeight: '700', color: '#475569', marginBottom: '6px', display: 'block' }}>
-                  Detected System Printers
-                </label>
-                <select
-                  value={selectedQZPrinter}
-                  onChange={(e) => confirmQZPrinter(e.target.value)}
-                  style={{
-                    width: '100%',
-                    height: '42px',
-                    padding: '0 12px',
-                    borderRadius: '8px',
-                    border: '1.5px solid #cbd5e1',
-                    fontSize: '14px',
-                    background: '#ffffff',
-                    outline: 'none'
-                  }}
-                >
-                  {qzPrinters.length > 0 ? (
-                    qzPrinters.map(p => <option key={p} value={p}>{p}</option>)
-                  ) : (
-                    <option value="">No USB thermal printers found</option>
-                  )}
-                </select>
-              </div>
-
-              <div className="modal-actions" style={{ marginTop: '20px', display: 'flex', gap: '10px' }}>
-                <button className="barcode-btn barcode-btn-outline flex-1" onClick={() => { disconnectQZTray(); setShowQZModal(false); }}>
-                  Disconnect
-                </button>
-                <button
-                  className="barcode-btn barcode-btn-primary flex-1"
-                  onClick={() => setShowQZModal(false)}
-                >
-                  Confirm Selection
-                </button>
-              </div>
-            </motion.div>
-          </div>,
-          document.body
-        )}
-      </AnimatePresence>
-
-      {/* QZ Setup Guide Modal */}
-      <AnimatePresence>
-        {showQZSetupGuide && createPortal(
-          <div className="modal-overlay" style={{ zIndex: 9999 }} onClick={() => setShowQZSetupGuide(false)}>
-            <motion.div
-              className="custom-modal"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              style={{ maxWidth: '480px', width: '95%', textAlign: 'left' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #e2e8f0', paddingBottom: '12px', marginBottom: '15px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#0f172a' }}>
-                  <Usb size={20} style={{ color: '#2563eb' }} />
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>Thermal Printer Setup Guide</h3>
-                </div>
-                <button style={{ background: 'none', border: 'none', cursor: 'pointer' }} onClick={() => setShowQZSetupGuide(false)}>
-                  <X size={18} />
-                </button>
-              </div>
-
-              <div style={{ fontSize: '13px', color: '#475569', lineHeight: '1.6', display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                <p style={{ margin: 0 }}>
-                  For direct USB printing in Chrome/Edge, connect your thermal printer via USB and click <strong>"Connect USB Printer"</strong>.
-                </p>
-
-                <div style={{ background: '#f8fafc', padding: '14px', borderRadius: '10px', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontWeight: '700', color: '#0f172a', fontSize: '13px', marginBottom: '6px' }}>Direct Printing Options:</div>
-                  <ul style={{ margin: 0, paddingLeft: '20px', fontSize: '12px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                    <li><strong>WebUSB:</strong> Click "Connect USB Printer" and select your thermal printer from the browser popup. No drivers needed!</li>
-                    <li><strong>Windows Driver:</strong> Standard Windows printer driver dialog opens automatically if USB is not paired.</li>
-                  </ul>
-                </div>
-              </div>
-
-              <div className="modal-actions" style={{ marginTop: '20px', display: 'flex', justifyContent: 'space-between', gap: '10px' }}>
-                <button className="barcode-btn barcode-btn-secondary" onClick={() => { setShowQZSetupGuide(false); printStickersViaIframe(false); }}>
-                  <Printer size={14} /> Use Windows Driver
-                </button>
-                <button
-                  className="barcode-btn barcode-btn-primary"
-                  onClick={async () => {
-                    setShowQZSetupGuide(false);
-                    await handleWebUSBConnect();
-                  }}
-                >
-                  <Usb size={14} /> Pair WebUSB Now
-                </button>
-              </div>
-            </motion.div>
-          </div>,
-          document.body
-        )}
-      </AnimatePresence>
 
     </div>
   );

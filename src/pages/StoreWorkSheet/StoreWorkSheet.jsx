@@ -60,10 +60,9 @@ const StoreWorkSheet = () => {
   // Consume Shared Global Printer Connections
   const {
     bluetoothConnected,
-    qzConnected,
-    selectedQZPrinter,
+    webUsbConnected,
     printRawBLE,
-    printRawUSB,
+    printRawWebUSB,
     printHTMLContent
   } = usePrinter();
 
@@ -529,19 +528,19 @@ const StoreWorkSheet = () => {
       return;
     }
 
-    // 2. QZ Tray USB Connection Check
-    if (qzConnected && selectedQZPrinter) {
-      toast.loading("Sending worksheet directly to USB thermal printer...", { id: 'usb-worksheet-print-job' });
+    // 2. WebUSB Connection Check
+    if (webUsbConnected) {
+      toast.loading("Sending worksheet directly to WebUSB thermal printer...", { id: 'usb-worksheet-print-job' });
       try {
-        const bytes = buildWorksheetESCPOSBytes(worksheet, 48, printType); // 48 chars standard width for QZ 80mm
-        await printRawUSB(bytes);
+        const bytes = buildWorksheetESCPOSBytes(worksheet, 48, printType);
+        await printRawWebUSB(bytes);
         toast.dismiss('usb-worksheet-print-job');
-        toast.success("Worksheet printed successfully via USB!");
+        toast.success("Worksheet printed successfully via WebUSB!");
         return;
       } catch (err) {
-        console.error("Direct USB worksheet print error: ", err);
+        console.error("WebUSB worksheet print error: ", err);
         toast.dismiss('usb-worksheet-print-job');
-        toast.error("USB print failed. Opening system print fallback...");
+        toast.error("WebUSB print failed. Opening system print fallback...");
       }
     }
 

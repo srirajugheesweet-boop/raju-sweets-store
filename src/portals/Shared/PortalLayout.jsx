@@ -40,9 +40,6 @@ const PortalLayout = ({ children, title, links }) => {
   const {
     bluetoothConnected,
     connectedDevice,
-    qzConnected,
-    qzPrinters,
-    selectedQZPrinter,
     webUsbConnected,
     webUsbDevice,
     handleWebUSBConnect,
@@ -58,20 +55,11 @@ const PortalLayout = ({ children, title, links }) => {
     btDevices,
     connectingBtDevice,
     showBluetoothModal,
-    showQZModal,
-    showQZSetupGuide,
-    qzConnecting,
-    qzConnectTimer,
     setShowBluetoothModal,
-    setShowQZModal,
-    setShowQZSetupGuide,
     handleBluetoothConnect,
     restartBtScan,
     connectBtDevice,
-    disconnectPrinter,
-    connectQZTray,
-    confirmQZPrinter,
-    disconnectQZTray
+    disconnectPrinter
   } = usePrinter();
 
   useEffect(() => {
@@ -224,18 +212,6 @@ const PortalLayout = ({ children, title, links }) => {
                 <span>BLE</span>
               </button>
             )}
-
-            {qzConnected ? (
-              <button className="header-print-status-btn connected usb" title={`USB: ${selectedQZPrinter}`} onClick={() => setShowQZModal(true)}>
-                <UsbIcon size={13} />
-                <span>USB: {selectedQZPrinter ? (selectedQZPrinter.length > 8 ? `${selectedQZPrinter.substring(0, 8)}...` : selectedQZPrinter) : 'Connected'}</span>
-              </button>
-            ) : (
-              <button className="header-print-status-btn disconnected usb" title="Connect USB Printer (QZ Tray)" onClick={connectQZTray} disabled={qzConnecting}>
-                <UsbIcon size={13} />
-                <span>{qzConnecting ? `USB: ${qzConnectTimer}s` : 'USB'}</span>
-              </button>
-            )}
           </div>
 
           {/* User Profile Switcher Badge */}
@@ -385,115 +361,6 @@ const PortalLayout = ({ children, title, links }) => {
         )}
       </AnimatePresence>
 
-      {/* QZ Tray Printer Selection Modal */}
-      <AnimatePresence>
-        {showQZModal && createPortal(
-          <div className="portal-modal-overlay" style={{ zIndex: 9000 }} onClick={() => setShowQZModal(false)}>
-            <motion.div
-              className="portal-custom-modal"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              style={{ maxWidth: '400px', width: '95%' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="portal-modal-icon-box" style={{ background: 'rgba(37, 99, 235, 0.1)', color: '#2563eb' }}>
-                <UsbIcon size={28} />
-              </div>
-              <h3 className="portal-modal-title">Select USB Thermal Printer</h3>
-
-              <div style={{ margin: '15px 0', textAlign: 'left' }}>
-                <label style={{ fontSize: '11px', fontWeight: '800', color: 'var(--text-secondary)', textTransform: 'uppercase', marginBottom: '6px', display: 'block' }}>Detected USB Printers</label>
-                <select
-                  value={selectedQZPrinter}
-                  onChange={(e) => confirmQZPrinter(e.target.value)}
-                  style={{
-                    width: '100%',
-                    height: '40px',
-                    padding: '0 10px',
-                    borderRadius: '8px',
-                    border: '1.5px solid var(--border-color)',
-                    fontSize: '14px',
-                    background: '#f8fafc',
-                    outline: 'none'
-                  }}
-                >
-                  {qzPrinters.length > 0 ? (
-                    qzPrinters.map(p => <option key={p} value={p}>{p}</option>)
-                  ) : (
-                    <option value="">No USB printers found</option>
-                  )}
-                </select>
-              </div>
-
-              <div className="portal-modal-actions" style={{ marginTop: '20px' }}>
-                <button className="portal-modal-btn cancel" onClick={() => { disconnectQZTray(); setShowQZModal(false); }}>Disconnect</button>
-                <button
-                  className="portal-ws-save-btn"
-                  style={{ height: '36px', fontSize: '13px', background: '#2563eb', boxShadow: '0 4px 12px rgba(37,99,235,0.15)' }}
-                  onClick={() => setShowQZModal(false)}
-                >
-                  Confirm Printer
-                </button>
-              </div>
-            </motion.div>
-          </div>,
-          document.body
-        )}
-      </AnimatePresence>
-
-      {/* QZ Tray Connection Setup Guide */}
-      <AnimatePresence>
-        {showQZSetupGuide && createPortal(
-          <div className="portal-modal-overlay" style={{ zIndex: 9000 }} onClick={() => setShowQZSetupGuide(false)}>
-            <motion.div
-              className="portal-custom-modal"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              style={{ maxWidth: '440px', width: '95%', textAlign: 'left' }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px', marginBottom: '15px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: '#dc2626' }}>
-                  <AlertCircle size={20} />
-                  <h3 style={{ margin: 0, fontSize: '16px', fontWeight: '800' }}>USB Thermal Print Driver Missing</h3>
-                </div>
-                <button style={{ background: 'none', border: 'none', cursor: 'pointer' }} onClick={() => setShowQZSetupGuide(false)}><X size={18} /></button>
-              </div>
-
-              <div style={{ fontSize: '13px', color: 'var(--text-secondary)', lineHeight: '1.5', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <p>Direct USB printing requires <strong>QZ Tray</strong> local service to bridges web actions to hardware drivers.</p>
-
-                <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
-                  <div style={{ fontWeight: '700', color: 'var(--text-primary)', fontSize: '12px', marginBottom: '4px' }}>Setup Steps:</div>
-                  <ol style={{ margin: 0, paddingLeft: '18px', fontSize: '11px', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                    <li>Download & install from: <a href="https://qz.io/download/" target="_blank" rel="noopener noreferrer" style={{ color: '#2563eb', fontWeight: '700' }}>qz.io/download/</a></li>
-                    <li>Launch QZ Tray application on your PC.</li>
-                    <li>If prompted for security warning, choose "Always Trust".</li>
-                    <li>Click the Retry Connect button below.</li>
-                  </ol>
-                </div>
-              </div>
-
-              <div className="portal-modal-actions" style={{ marginTop: '20px', display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                <button className="portal-modal-btn cancel" onClick={() => setShowQZSetupGuide(false)}>Close</button>
-                <button
-                  className="portal-ws-save-btn"
-                  style={{ height: '36px', fontSize: '13px', background: '#dc2626', boxShadow: 'none' }}
-                  onClick={async () => {
-                    setShowQZSetupGuide(false);
-                    await connectQZTray();
-                  }}
-                >
-                  <RefreshCw size={12} /> Retry Connect
-                </button>
-              </div>
-            </motion.div>
-          </div>,
-          document.body
-        )}
-      </AnimatePresence>
     </div>
   );
 };

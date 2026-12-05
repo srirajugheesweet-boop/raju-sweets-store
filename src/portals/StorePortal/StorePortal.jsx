@@ -818,9 +818,6 @@ const StorePortal = () => {
   const {
     bluetoothConnected,
     connectedDevice,
-    qzConnected,
-    qzPrinters,
-    selectedQZPrinter,
     webUsbConnected,
     webUsbDevice,
     handleWebUSBConnect,
@@ -829,23 +826,13 @@ const StorePortal = () => {
     btDevices,
     connectingBtDevice,
     showBluetoothModal,
-    showQZModal,
-    qzConnecting,
     setShowBluetoothModal,
-    setShowQZModal,
     handleBluetoothConnect,
     restartBtScan,
     connectBtDevice,
     disconnectPrinter,
-    connectQZTray,
-    confirmQZPrinter,
-    disconnectQZTray,
     printRawBLE,
-    printRawUSB,
-    printHTMLContent,
-    showQZSetupGuide,
-    setShowQZSetupGuide,
-    qzConnectTimer
+    printHTMLContent
   } = usePrinter();
 
 
@@ -3636,15 +3623,6 @@ const StorePortal = () => {
                     BT: {bluetoothConnected ? connectedDevice : 'Not Connected'}
                   </span>
                 </div>
-                {/* Divider */}
-                <div style={{ width: '1px', height: '20px', background: '#e2e8f0' }}></div>
-                {/* QZ USB Status */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: qzConnected ? '#3b82f6' : '#cbd5e1', boxShadow: qzConnected ? '0 0 8px #3b82f6' : 'none', flexShrink: 0 }}></div>
-                  <span style={{ fontSize: '12px', fontWeight: '700', color: '#1e293b' }}>
-                    USB: {qzConnected ? (selectedQZPrinter || 'No printer selected') : 'Not Connected'}
-                  </span>
-                </div>
               </div>
               <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                 {/* WebUSB Button */}
@@ -3669,19 +3647,6 @@ const StorePortal = () => {
                   <button type="button" onClick={handleBluetoothConnect}
                     style={{ background: 'var(--primary-color)', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <Bluetooth size={12} /> Connect BT
-                  </button>
-                )}
-                {/* QZ USB Button */}
-                {qzConnected ? (
-                  <button type="button" onClick={() => setShowQZModal(true)}
-                    style={{ background: '#2563eb', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: '700', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <Usb size={12} /> Change USB Printer
-                  </button>
-                ) : (
-                  <button type="button" onClick={connectQZTray} disabled={qzConnecting}
-                    style={{ background: '#3b82f6', color: 'white', border: 'none', padding: '6px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: '700', cursor: qzConnecting ? 'wait' : 'pointer', display: 'flex', alignItems: 'center', gap: '4px', opacity: qzConnecting ? 0.7 : 1 }}>
-                    {qzConnecting ? <RefreshCw size={12} className="spin-icon" /> : <Usb size={12} />}
-                    {qzConnecting ? 'Connecting...' : 'Connect USB'}
                   </button>
                 )}
               </div>
@@ -3835,31 +3800,23 @@ const StorePortal = () => {
                               {bluetoothConnected ? 'BT On' : 'BT'}
                             </span>
                           </div>
-                          <div className="st-compact-bluetooth"
-                            onClick={qzConnected ? () => setShowQZModal(true) : connectQZTray}
-                            style={{ cursor: qzConnecting ? 'wait' : 'pointer', background: qzConnected ? '#eff6ff' : undefined, border: qzConnected ? '1px solid #bfdbfe' : undefined }}>
-                            {qzConnecting ? <RefreshCw size={12} className="spin-icon" /> : <Usb size={12} style={{ color: qzConnected ? '#2563eb' : '#64748b' }} />}
-                            <span style={{ fontSize: '10px', fontWeight: '700', color: qzConnected ? '#2563eb' : '#64748b' }}>
-                              {qzConnecting ? '...' : qzConnected ? 'USB On' : 'USB'}
-                            </span>
-                          </div>
                         </div>
                       </div>
 
                       {/* Active Printer Banner */}
-                      {(webUsbConnected || bluetoothConnected || qzConnected) && (
+                      {(webUsbConnected || bluetoothConnected) && (
                         <div className="st-bluetooth-banner" style={{
-                          background: webUsbConnected ? '#f5f3ff' : bluetoothConnected ? '#f0fdf4' : '#eff6ff',
-                          borderColor: webUsbConnected ? '#ddd6fe' : bluetoothConnected ? '#bbf7d0' : '#bfdbfe'
+                          background: webUsbConnected ? '#f5f3ff' : '#f0fdf4',
+                          borderColor: webUsbConnected ? '#ddd6fe' : '#bbf7d0'
                         }}>
                           <div className="st-banner-left">
-                            {webUsbConnected ? <Usb size={12} color="#8b5cf6" /> : bluetoothConnected ? <Bluetooth size={12} color="#16a34a" /> : <Usb size={12} color="#2563eb" />}
-                            <span style={{ color: webUsbConnected ? '#8b5cf6' : bluetoothConnected ? '#16a34a' : '#2563eb' }}>
-                              {webUsbConnected ? `WebUSB: ${webUsbDevice || 'Connected'}` : bluetoothConnected ? `BT: ${connectedDevice}` : `USB: ${selectedQZPrinter || 'No printer'}`}
+                            {webUsbConnected ? <Usb size={12} color="#8b5cf6" /> : <Bluetooth size={12} color="#16a34a" />}
+                            <span style={{ color: webUsbConnected ? '#8b5cf6' : '#16a34a' }}>
+                              {webUsbConnected ? `WebUSB: ${webUsbDevice || 'Connected'}` : `BT: ${connectedDevice}`}
                             </span>
                           </div>
                           <button
-                            onClick={webUsbConnected ? disconnectWebUSB : bluetoothConnected ? disconnectPrinter : disconnectQZTray}
+                            onClick={webUsbConnected ? disconnectWebUSB : disconnectPrinter}
                             className="st-banner-disconnect-btn">
                             Disconnect
                           </button>
@@ -4865,190 +4822,6 @@ const StorePortal = () => {
                     Rescan
                   </button>
                 )}
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* QZ Tray USB Printer Selection Modal */}
-      <AnimatePresence>
-        {showQZModal && (
-          <div className="modal-overlay" style={{ zIndex: 5100 }}>
-            <motion.div
-              className="st-bluetooth-scan-modal"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-            >
-              <div className="scan-modal-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Usb size={22} color="#2563eb" />
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: '#0f172a' }}>USB Thermal Printer (QZ Tray)</h3>
-                    <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>{qzPrinters.length} printer(s) found on your system</p>
-                  </div>
-                </div>
-                <button className="close-btn" onClick={() => setShowQZModal(false)}><X size={18} /></button>
-              </div>
-
-              <div className="scan-modal-body">
-                {qzPrinters.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '30px 20px', color: '#64748b' }}>
-                    <WifiOff size={36} style={{ marginBottom: '10px', opacity: 0.4 }} />
-                    <p style={{ margin: 0, fontWeight: '700' }}>No printers found</p>
-                    <p style={{ margin: '6px 0 0', fontSize: '12px' }}>Make sure QZ Tray is running and a printer is connected.</p>
-                  </div>
-                ) : (
-                  <div className="device-results-list">
-                    <span className="results-label">Select a Printer to Use</span>
-                    <div className="devices-container">
-                      {qzPrinters.map((printer, idx) => (
-                        <div
-                          key={idx}
-                          className={`device-list-row ${selectedQZPrinter === printer ? 'connecting' : ''}`}
-                          onClick={() => setSelectedQZPrinter(printer)}
-                          style={{ cursor: 'pointer' }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                            <div className="device-avatar-icon"><Printer size={16} /></div>
-                            <div>
-                              <div style={{ fontWeight: '800', color: '#0f172a', fontSize: '13px' }}>{printer}</div>
-                              <span style={{ fontSize: '10px', color: '#64748b' }}>USB / Network Printer</span>
-                            </div>
-                          </div>
-                          {selectedQZPrinter === printer && (
-                            <CheckCircle2 size={18} color="#2563eb" />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="scan-modal-footer">
-                <button className="modal-btn cancel" onClick={disconnectQZTray}>Disconnect QZ</button>
-                <button
-                  className="modal-btn cancel"
-                  style={{ background: '#f1f5f9', color: '#475569' }}
-                  onClick={async () => {
-                    try {
-                      await connectQZTray();
-                      toast.success('Printer list refreshed');
-                    } catch (e) {
-                      toast.error('Failed to refresh');
-                    }
-                  }}
-
-                >
-                  <RefreshCw size={13} /> Refresh
-                </button>
-                <button
-                  className="st-print-invoice-btn"
-                  style={{ background: selectedQZPrinter ? '#2563eb' : '#94a3b8', cursor: selectedQZPrinter ? 'pointer' : 'not-allowed' }}
-                  onClick={() => {
-                    if (selectedQZPrinter) {
-                      setShowQZModal(false);
-                      toast.success(`Active printer: ${selectedQZPrinter}`);
-                    }
-                  }}
-                  disabled={!selectedQZPrinter}
-                >
-                  Use This Printer
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      {/* QZ Tray Setup Guide Modal */}
-      <AnimatePresence>
-        {showQZSetupGuide && (
-          <div className="modal-overlay" style={{ zIndex: 5200 }}>
-            <motion.div
-              className="st-bluetooth-scan-modal"
-              style={{ maxWidth: '480px' }}
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-            >
-              <div className="scan-modal-header">
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <Usb size={22} color="#dc2626" />
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: '15px', fontWeight: '800', color: '#0f172a' }}>QZ Tray Not Detected</h3>
-                    <p style={{ margin: 0, fontSize: '11px', color: '#64748b' }}>USB printing requires QZ Tray running locally</p>
-                  </div>
-                </div>
-                <button className="close-btn" onClick={() => setShowQZSetupGuide(false)}><X size={18} /></button>
-              </div>
-
-              <div className="scan-modal-body" style={{ padding: '20px 24px' }}>
-                <p style={{ margin: '0 0 16px', fontSize: '12px', color: '#475569', lineHeight: '1.6' }}>
-                  QZ Tray is a free local app that lets this browser communicate directly with any USB or network printer using raw ESC/POS commands. Follow these steps:
-                </p>
-
-                {/* Step 1 */}
-                <div style={{ display: 'flex', gap: '12px', marginBottom: '14px', alignItems: 'flex-start' }}>
-                  <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#2563eb', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: '800', flexShrink: 0 }}>1</div>
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a', marginBottom: '2px' }}>Download &amp; Install QZ Tray</div>
-                    <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '6px' }}>Free, open-source. Windows / Mac / Linux supported.</div>
-                    <a href="https://qz.io/download/" target="_blank" rel="noopener noreferrer"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#2563eb', color: 'white', padding: '5px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: '700', textDecoration: 'none' }}>
-                      Download QZ Tray →
-                    </a>
-                  </div>
-                </div>
-
-                {/* Step 2 */}
-                <div style={{ display: 'flex', gap: '12px', marginBottom: '14px', alignItems: 'flex-start' }}>
-                  <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#2563eb', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: '800', flexShrink: 0 }}>2</div>
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a', marginBottom: '2px' }}>Start QZ Tray</div>
-                    <div style={{ fontSize: '11px', color: '#64748b' }}>Launch QZ Tray from your Start Menu / Applications. You should see the QZ Tray icon in the system tray (bottom-right taskbar).</div>
-                  </div>
-                </div>
-
-                {/* Step 3 — Certificate trust (most commonly missed!) */}
-                <div style={{ display: 'flex', gap: '12px', marginBottom: '14px', alignItems: 'flex-start' }}>
-                  <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#dc2626', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: '800', flexShrink: 0 }}>3</div>
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: '800', color: '#dc2626', marginBottom: '2px' }}>⚠️ Trust the QZ Tray Certificate (Required!)</div>
-                    <div style={{ fontSize: '11px', color: '#64748b', marginBottom: '6px', lineHeight: '1.6' }}>
-                      Your browser blocks QZ Tray's self-signed certificate by default. You must visit this URL <strong>once</strong> and click <strong>"Advanced → Proceed"</strong> to trust it:
-                    </div>
-                    <a href="https://localhost:8181" target="_blank" rel="noopener noreferrer"
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', background: '#fef2f2', color: '#dc2626', border: '1px solid #fecaca', padding: '5px 12px', borderRadius: '6px', fontSize: '11px', fontWeight: '700', textDecoration: 'none' }}>
-                      Open https://localhost:8181 →
-                    </a>
-                  </div>
-                </div>
-
-                {/* Step 4 */}
-                <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-                  <div style={{ width: '26px', height: '26px', borderRadius: '50%', background: '#16a34a', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '12px', fontWeight: '800', flexShrink: 0 }}>4</div>
-                  <div>
-                    <div style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a', marginBottom: '2px' }}>Come back &amp; click "Retry Connect"</div>
-                    <div style={{ fontSize: '11px', color: '#64748b' }}>Once QZ Tray is running and the certificate is trusted, click Retry below.</div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="scan-modal-footer">
-                <button className="modal-btn cancel" onClick={() => setShowQZSetupGuide(false)}>Close</button>
-                <button
-                  className="st-print-invoice-btn"
-                  style={{ background: '#2563eb' }}
-                  onClick={async () => {
-                    setShowQZSetupGuide(false);
-                    await connectQZTray();
-                  }}
-                >
-                  <RefreshCw size={13} /> Retry Connect
-                </button>
               </div>
             </motion.div>
           </div>

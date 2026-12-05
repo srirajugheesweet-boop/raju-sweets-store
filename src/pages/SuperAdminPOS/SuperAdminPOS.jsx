@@ -25,7 +25,6 @@ import {
 } from 'lucide-react';
 
 import { usePrinter } from '../../context/PrinterContext';
-import { buildBillESCPOS } from '../../utils/qzTray';
 import { generateReceiptHTML } from '../../utils/printReceiptHelper';
 import { db } from '../../config/firebase';
 
@@ -83,18 +82,10 @@ const SuperAdminPOS = () => {
   const {
     bluetoothConnected,
     connectedDevice,
-    qzConnected,
-    selectedQZPrinter,
-    printRawUSB,
     showBluetoothModal,
-    showQZModal,
-    qzConnecting,
     setShowBluetoothModal,
-    setShowQZModal,
     handleBluetoothConnect,
     disconnectPrinter,
-    connectQZTray,
-    disconnectQZTray,
     printHTMLContent
   } = usePrinter();
 

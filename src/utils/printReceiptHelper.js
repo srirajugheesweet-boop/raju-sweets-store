@@ -640,3 +640,69 @@ export const buildOrderESCPOS = (order = {}) => {
 
   return new Uint8Array(bytes);
 };
+
+/**
+ * Converts an image URL/DataURI to standard ESC/POS GS v 0 raster bit-image commands.
+ * Runs natively in the browser's Canvas context for WebUSB and Web Bluetooth printers.
+ * @param {string} logoUrl - Image asset URL
+ * @param {number} targetWidth - Maximum width in dots (must be multiple of 8, e.g. 160 or 384)
+ * @returns {Promise<Uint8Array>} Raw ESC/POS byte array
+ */
+export const getLogoESCPOS = (logoUrl, targetWidth = 160) => {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      const aspect = img.height / img.width;
+      const targetHeight = Math.round(targetWidth * aspect);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = targetWidth;
+      canvas.height = targetHeight;
+      const ctx = canvas.getContext('2d');
+
+      ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+      const imgData = ctx.getImageData(0, 0, targetWidth, targetHeight);
+      const pixels = imgData.data;
+
+      const xBytes = Math.ceil(targetWidth / 8);
+      const xL = xBytes & 0xff;
+      const xH = (xBytes >> 8) & 0xff;
+      const yL = targetHeight & 0xff;
+      const yH = (targetHeight >> 8) & 0xff;
+
+      const header = new Uint8Array([0x1d, 0x76, 0x30, 0, xL, xH, yL, yH]);
+      const dataBytes = new Uint8Array(xBytes * targetHeight);
+
+      for (let y = 0; y < targetHeight; y++) {
+        for (let xByte = 0; xByte < xBytes; xByte++) {
+          let byteVal = 0;
+          for (let bit = 0; bit < 8; bit++) {
+            const x = xByte * 8 + bit;
+            if (x < targetWidth) {
+              const idx = (y * targetWidth + x) * 4;
+              const r = pixels[idx];
+              const g = pixels[idx + 1];
+              const b = pixels[idx + 2];
+              const a = pixels[idx + 3];
+              const grayscale = 0.299 * r + 0.587 * g + 0.114 * b;
+              if (a > 128 && grayscale < 160) {
+                byteVal |= 1 << (7 - bit);
+              }
+            }
+          }
+          dataBytes[y * xBytes + xByte] = byteVal;
+        }
+      }
+
+      const escposBytes = new Uint8Array(header.length + dataBytes.length);
+      escposBytes.set(header, 0);
+      escposBytes.set(dataBytes, header.length);
+      resolve(escposBytes);
+    };
+    img.onerror = () => {
+      resolve(new Uint8Array(0));
+    };
+    img.src = logoUrl;
+  });
+};

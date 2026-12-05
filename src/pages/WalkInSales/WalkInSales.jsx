@@ -317,10 +317,7 @@ const WalkInSales = () => {
   const {
     printHTMLContent,
     bluetoothConnected,
-    qzConnected,
-    selectedQZPrinter,
     printRawBLE,
-    printRawUSB,
     webUsbConnected,
     webSerialConnected,
   } = usePrinter();
