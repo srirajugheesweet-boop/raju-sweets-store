@@ -43,10 +43,9 @@ const extractDateObj = (record) => {
 const PublicInvoice = () => {
   const params = useParams();
   const location = useLocation();
-  const rawId =
-    params.invoiceId ||
-    params['*'] ||
-    location.pathname.replace(/^\/appinvoices\/?/i, '');
+  const rawId = params.invoiceId
+    ? params.invoiceId
+    : location.pathname.replace(/^\/appinvoices\/?/i, '');
   const decodedId = decodeURIComponent(rawId).replace(/^\/+|\/+$/g, '').trim();
 
   const [loading, setLoading] = useState(true);
