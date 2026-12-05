@@ -1,0 +1,474 @@
+/* Public Invoice Billing Details Page (/appinvoices/:invoiceId) */
+
+.pub-inv-shell {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #f8fafc 0%, #eef2f6 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+}
+
+.pub-inv-center-card,
+.pub-inv-verify-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 30px 26px;
+  box-shadow: 0 20px 45px -12px rgba(15, 23, 42, 0.12);
+}
+
+.pub-inv-center-card {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pub-inv-center-card h2 {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pub-inv-center-card p {
+  margin: 0;
+  font-size: 13.5px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.pub-inv-spinner {
+  color: #0A2A1B;
+  animation: pubSpin 1s linear infinite;
+}
+
+.pub-inv-btn-spin {
+  animation: pubSpin 1s linear infinite;
+}
+
+@keyframes pubSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.pub-inv-icon-circle.error {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #fef2f2;
+  color: #dc2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pub-inv-verify-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pub-inv-verify-logo {
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+}
+
+.pub-inv-verify-brand h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: #0A2A1B;
+  letter-spacing: 0.4px;
+}
+
+.pub-inv-verify-brand span {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.pub-inv-verify-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  padding: 5px 10px;
+  background: rgba(10, 42, 27, 0.08);
+  color: #0A2A1B;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pub-inv-verify-title {
+  margin: 14px 0 6px;
+  font-size: 19px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pub-inv-verify-desc {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.pub-inv-masked-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 11px 14px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.pub-inv-masked-box strong {
+  margin-left: auto;
+  font-size: 14px;
+  color: #0A2A1B;
+  letter-spacing: 0.8px;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.pub-inv-verify-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pub-inv-verify-form label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.pub-inv-input-wrap {
+  display: flex;
+  align-items: center;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.pub-inv-input-wrap:focus-within {
+  border-color: #0A2A1B;
+  box-shadow: 0 0 0 3px rgba(10, 42, 27, 0.1);
+}
+
+.pub-inv-country-code {
+  padding: 0 12px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  background: #f1f5f9;
+  color: #334155;
+  font-size: 13.5px;
+  font-weight: 700;
+  border-right: 1px solid #cbd5e1;
+}
+
+.pub-inv-input-wrap input {
+  flex: 1;
+  height: 44px;
+  border: none;
+  outline: none;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: 0.5px;
+}
+
+.pub-inv-error-msg {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.pub-inv-verify-btn {
+  margin-top: 4px;
+  height: 44px;
+  border: none;
+  border-radius: 10px;
+  background: #0A2A1B;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.pub-inv-verify-btn:hover:not(:disabled) {
+  background: #13422b;
+}
+
+.pub-inv-verify-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pub-inv-verify-footer {
+  margin-top: 20px;
+  padding-top: 14px;
+  border-top: 1px dashed #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #94a3b8;
+}
+
+/* Unlocked Invoice Page Layout */
+.pub-inv-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #475569;
+}
+
+.pub-inv-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+}
+
+.pub-inv-topbar-left {
+  display: flex;
+  align-items: center;
+}
+
+.pub-inv-brand-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pub-inv-brand-mini img {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+}
+
+.pub-inv-topbar-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pub-inv-topbar-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 1px;
+}
+
+/* A4 / Thermal Tabs */
+.pub-inv-tabs {
+  display: inline-flex;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 3px;
+  gap: 4px;
+}
+
+.pub-inv-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.pub-inv-tab:hover {
+  color: #0f172a;
+}
+
+.pub-inv-tab.active {
+  background: #0A2A1B;
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(10, 42, 27, 0.25);
+}
+
+.pub-inv-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pub-inv-canvas {
+  flex: 1;
+  padding: 24px 16px 40px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-x: auto;
+}
+
+.pub-inv-scroll-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+}
+
+/* 80mm Thermal Receipt Sheet */
+.pub-thermal-wrap {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.pub-thermal-sheet {
+  width: 310px;
+  min-width: 290px;
+  background: #ffffff;
+  color: #000000;
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 11px;
+  line-height: 1.35;
+  padding: 16px 14px 20px;
+  border-radius: 4px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+  box-sizing: border-box;
+}
+
+.pub-thermal-sheet .pt-right {
+  text-align: right;
+}
+
+.pub-thermal-sheet .pt-center {
+  text-align: center;
+}
+
+.pub-thermal-sheet .pt-bold {
+  font-weight: bold;
+}
+
+.pub-thermal-sheet .pt-divider {
+  border-top: 1px dashed #000000;
+  margin: 5px 0;
+}
+
+.pub-thermal-sheet .pt-solid-divider {
+  border-top: 1px solid #000000;
+  margin: 5px 0;
+}
+
+.pub-thermal-sheet .pt-info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11px;
+  margin: 2px 0;
+}
+
+.pub-thermal-sheet .pt-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3px 0;
+  font-size: 11px;
+}
+
+.pub-thermal-sheet .pt-table th {
+  padding: 2px 0;
+  border-bottom: 1px dashed #000000;
+}
+
+.pub-thermal-sheet .pt-table td {
+  padding: 1px 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 720px) {
+  .pub-inv-topbar {
+    padding: 10px 14px;
+    justify-content: center;
+  }
+
+  .pub-inv-topbar-left {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .pub-inv-scroll-wrap {
+    justify-content: flex-start;
+  }
+}
+
+/* Print Styles for Public Invoice Page */
+@media print {
+  .pub-inv-topbar {
+    display: none !important;
+  }
+
+  .pub-inv-page {
+    background: #ffffff !important;
+  }
+
+  .pub-inv-canvas {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .pub-inv-printable,
+  .pub-inv-printable * {
+    visibility: visible !important;
+  }
+
+  .pub-thermal-sheet {
+    box-shadow: none !important;
+    width: 72mm !important;
+    max-width: 72mm !important;
+    margin: 0 auto !important;
+    padding: 2px !important;
+  }
+}

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { PrinterProvider } from './context/PrinterContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -41,6 +41,7 @@ import Quotations from './pages/Quotations/Quotations';
 import B2BInvoices from './pages/B2BInvoices/B2BInvoices';
 import ItemAnalyser from './pages/ItemAnalyser/ItemAnalyser';
 import Settings from './pages/Settings/Settings';
+import PublicInvoice from './pages/PublicInvoice/PublicInvoice';
 import BulkOrderCleanupModal from './components/BulkOrderCleanupModal/BulkOrderCleanupModal';
 import { Toaster } from 'react-hot-toast';
 import { initInvoiceSettingsListener } from './utils/invoiceSettings';
@@ -58,6 +59,13 @@ const PlaceholderPage = ({ title }) => (
     </div>
   </Layout>
 );
+
+// Only mount admin keyboard cleanup modal on authenticated app routes, never on public invoice view
+const AppExtras = () => {
+  const location = useLocation();
+  if (location.pathname.startsWith('/appinvoices')) return null;
+  return <BulkOrderCleanupModal />;
+};
 
 function App() {
   useEffect(() => {
@@ -83,9 +91,12 @@ function App() {
             }
           }}
         />
-        <BulkOrderCleanupModal />
+        <AppExtras />
         <Routes>
           <Route path="/login" element={<Login />} />
+          {/* Public Invoice Billing Details Routes (no login/security required) */}
+          <Route path="/appinvoices/:invoiceId" element={<PublicInvoice />} />
+          <Route path="/appinvoices/*" element={<PublicInvoice />} />
           
           <Route path="/" element={
             <ProtectedRoute>

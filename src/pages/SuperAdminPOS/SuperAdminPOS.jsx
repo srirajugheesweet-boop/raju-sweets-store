@@ -33,6 +33,7 @@ import { collection, addDoc, getDocs, doc, updateDoc, query, orderBy, onSnapshot
 import toast from 'react-hot-toast';
 import logo from '../../assets/logo.png';
 import { SplitPaymentSelector, validateSplitPayment, formatPaymentModeDisplay } from '../../components/SplitPaymentSelector/SplitPaymentSelector';
+import { triggerWhatsAppInvoice } from '../../utils/whatsapp';
 import './SuperAdminPOS.css';
 import '../../portals/StorePortal/StorePortal.css';
 
@@ -636,12 +637,14 @@ const SuperAdminPOS = () => {
         updatedAt: serverTimestamp()
       };
 
+      let savedBillDocId = editingBillId || '';
       if (editingBillId) {
         await updateDoc(doc(db, 'bills', editingBillId), billData);
         await updateDoc(doc(db, 'stores', selectedStoreId, 'bills', editingBillId), billData).catch(() => { });
         toast.success(`Bill #${billId} ${billStatus === 'settled' ? 'settled' : 'updated & saved'}!`);
       } else {
         const docRef = await addDoc(collection(db, 'bills'), billData);
+        savedBillDocId = docRef.id;
         await addDoc(collection(db, 'stores', selectedStoreId, 'bills'), { ...billData, id: docRef.id }).catch(() => { });
         toast.success(`Bill #${billId} ${billStatus === 'settled' ? 'settled' : 'saved as draft'}!`);
       }
@@ -649,6 +652,9 @@ const SuperAdminPOS = () => {
       if (billStatus === 'settled') {
         setReceiptBill(billData);
         handlePrintTrigger(billData);
+        if (billData.customerPhone && String(billData.customerPhone).trim()) {
+          setTimeout(() => triggerWhatsAppInvoice({ id: savedBillDocId, ...billData }, { silent: true }), 500);
+        }
       }
 
       // Reset cart and billing state

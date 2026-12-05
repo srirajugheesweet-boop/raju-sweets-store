@@ -15,8 +15,7 @@ import toast from 'react-hot-toast';
 import logo from '../../assets/logo.png';
 import { numberToWords } from '../../utils/printReceiptHelper';
 import { formatPaymentModeDisplay } from '../SplitPaymentSelector/SplitPaymentSelector';
-import { uploadInvoiceImage } from '../../utils/cloudinary';
-import { openWhatsAppWithInvoice } from '../../utils/whatsapp';
+import { triggerWhatsAppInvoice, openWhatsAppWithInvoice } from '../../utils/whatsapp';
 import { getCachedInvoiceSettings, subscribeInvoiceSettings } from '../../utils/invoiceSettings';
 import './A4InvoiceModal.css';
 
@@ -128,50 +127,39 @@ const A4InvoiceModal = ({ bill, onClose }) => {
     }
   };
 
-  // Send PDF via WhatsApp
+  // Send Invoice Link via WhatsApp (no Cloudinary upload)
   const handleSendWhatsApp = async () => {
-    if (!invoiceRef.current) return;
+    const invoiceId = bill.billId || bill.orderId || bill.id;
+    const publicInvoiceUrl = `https://software.srirajugheesweets.in/appinvoices/${encodeURIComponent(String(invoiceId || ''))}`;
 
     setIsSendingWhatsApp(true);
-    const toastId = toast.loading('Preparing invoice and opening WhatsApp...');
+    const toastId = toast.loading('Sending WhatsApp invoice...');
 
     try {
-      // 1. Generate high-res image of the A4 invoice
-      const canvas = await html2canvas(invoiceRef.current, {
-        scale: 1.8,
-        useCORS: true,
-        backgroundColor: '#ffffff',
-        logging: false
-      });
-
-      const imageDataUrl = canvas.toDataURL('image/jpeg', 0.92);
-
-      // 2. Upload to Cloudinary to create a permanent shareable link
-      let secureInvoiceUrl = '';
-      try {
-        const uploadRes = await uploadInvoiceImage(imageDataUrl, bill.billId || bill.id);
-        if (uploadRes && uploadRes.secureUrl) {
-          secureInvoiceUrl = uploadRes.secureUrl;
+      if (targetPhone && targetPhone.trim()) {
+        const apiSent = await triggerWhatsAppInvoice(
+          { ...bill, customerPhone: targetPhone.trim() },
+          { phone: targetPhone.trim(), silent: true }
+        );
+        if (apiSent) {
+          toast.success('WhatsApp invoice template sent!', { id: toastId });
+          return;
         }
-      } catch (uploadErr) {
-        console.warn('Cloudinary upload warning (will send text invoice fallback):', uploadErr);
       }
 
-      // 3. Open WhatsApp with prefilled message & link
+      // Fallback: open WhatsApp Web/App with /appinvoices/:invoiceId link
       openWhatsAppWithInvoice({
         bill,
         phone: targetPhone,
-        invoiceUrl: secureInvoiceUrl
+        invoiceUrl: publicInvoiceUrl
       });
-
-      toast.success('WhatsApp opened with invoice details!', { id: toastId });
+      toast.success('WhatsApp opened with invoice link!', { id: toastId });
     } catch (err) {
       console.error('WhatsApp invoice sending error:', err);
-      // Fallback: still open WhatsApp even if image generation had an issue
       openWhatsAppWithInvoice({
         bill,
         phone: targetPhone,
-        invoiceUrl: ''
+        invoiceUrl: publicInvoiceUrl
       });
       toast.success('WhatsApp opened!', { id: toastId });
     } finally {

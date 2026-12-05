@@ -1,11 +1,4 @@
 import toast from 'react-hot-toast';
-import html2canvas from 'html2canvas';
-import { getInvoiceHtml } from './invoice';
-import {
-  getCachedInvoiceSettings,
-  fetchInvoiceSettings,
-  isInvoiceSettingsLoaded
-} from './invoiceSettings';
 
 /**
  * Sends a WhatsApp notification to the customer when the order status is "Ready for Delivery"
@@ -70,68 +63,61 @@ export const triggerWhatsAppOrderReady = async (order) => {
 };
 
 /**
- * Sends a WhatsApp order confirmation notification to the customer with an image invoice
- * @param {Object} order - The order document from Firestore
+ * Sends a WhatsApp invoice notification (clinet_invoice_template) via the backend API
+ * with a dynamic link to /appinvoices/:invoiceId (no Cloudinary upload).
+ * Works for both customer orders and walk-in/POS bills.
+ * @param {Object} record - The order or bill document from Firestore
+ * @param {Object} [options]
+ * @param {string} [options.phone] - Optional override phone number
+ * @param {boolean} [options.silent] - Suppress error toasts if true
  */
-export const triggerWhatsAppOrderConfirmation = async (order) => {
+export const triggerWhatsAppInvoice = async (record, options = {}) => {
   try {
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
-    
-    let invoiceImage = '';
-    
-    try {
-      console.log("Generating invoice image using html2canvas...");
-      const settings = isInvoiceSettingsLoaded()
-        ? getCachedInvoiceSettings()
-        : await fetchInvoiceSettings();
-      const tempDiv = document.createElement('div');
-      tempDiv.className = 'invoice-image-temp-container';
-      tempDiv.style.position = 'absolute';
-      tempDiv.style.left = '-9999px';
-      tempDiv.style.top = '-9999px';
-      tempDiv.style.width = '800px';
-      tempDiv.style.background = '#ffffff';
-      tempDiv.innerHTML = getInvoiceHtml(order, settings);
-      document.body.appendChild(tempDiv);
+    const targetPhone = options.phone || record?.customerPhone || record?.phone || '';
 
-      // Wait a short delay to ensure any layout rendering and image loading is complete
-      await new Promise(resolve => setTimeout(resolve, 400));
-
-      const canvas = await html2canvas(tempDiv, {
-        useCORS: true,
-        scale: 1.5,
-        backgroundColor: '#ffffff',
-        logging: false
-      });
-      
-      invoiceImage = canvas.toDataURL('image/jpeg', 0.9);
-      document.body.removeChild(tempDiv);
-      console.log("Invoice image generated successfully (length:", invoiceImage?.length, ")");
-    } catch (imageErr) {
-      console.error("Failed to generate invoice image on frontend:", imageErr);
+    if (!targetPhone || !String(targetPhone).trim()) {
+      return false;
     }
-    
-    console.log("Sending WhatsApp order confirmation trigger:", order.orderId);
-    const response = await fetch(`${apiUrl}/whatsapp/send-order-confirmation`, {
+
+    const invoiceId = record?.billId || record?.orderId || record?.id;
+    console.log("Sending WhatsApp invoice template notification:", invoiceId);
+
+    const response = await fetch(`${apiUrl}/whatsapp/send-invoice`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({ order, invoiceImage })
+      body: JSON.stringify({
+        invoice: record,
+        phone: targetPhone
+      })
     });
 
     const data = await response.json();
     if (!response.ok || !data.success) {
       throw new Error(data.message || 'API request failed');
     }
-    
-    toast.success(`WhatsApp confirmation sent to ${order.customerName}!`);
+
+    if (!options.silent) {
+      toast.success(`WhatsApp invoice sent to ${record?.customerName || 'customer'}!`);
+    }
     return true;
   } catch (err) {
-    console.error("WhatsApp confirmation trigger error:", err);
-    toast.error(`WhatsApp confirmation failed: ${err.message}`);
+    console.error("WhatsApp invoice trigger error:", err);
+    if (!options.silent) {
+      toast.error(`WhatsApp invoice failed: ${err.message}`);
+    }
     return false;
   }
+};
+
+/**
+ * Sends a WhatsApp order confirmation notification to the customer using the invoice template.
+ * @param {Object} order - The order document from Firestore
+ */
+export const triggerWhatsAppOrderConfirmation = async (order) => {
+  return await triggerWhatsAppInvoice(order);
 };
 
 /**
@@ -177,41 +163,32 @@ export const openWhatsAppWithQuotation = ({ quotation, cloudinaryUrl }) => {
 };
 
 /**
- * Formats a clean, professional WhatsApp invoice message for walk-in/POS bills
+ * Formats a clean, professional WhatsApp invoice message matching clinet_invoice_template
  */
 export const formatInvoiceWhatsAppMessage = (bill, invoiceUrl = '') => {
   const customerName = bill.customerName || 'Valued Customer';
-  const billNo = bill.billId || bill.id || 'N/A';
-  const storeName = bill.tradeName || bill.storeName || 'Raju Ghee Sweets';
+  const billNo = bill.billId || bill.orderId || bill.id || 'N/A';
   const totalAmount = Number(bill.totalAmount || 0).toFixed(2);
-  const items = Array.isArray(bill.items) ? bill.items : [];
-  const itemCount = items.length;
-  const billDate = bill.date || (bill.createdAt?.toDate ? bill.createdAt.toDate().toLocaleDateString('en-IN') : new Date().toLocaleDateString('en-IN'));
+  const billDate = bill.date || (bill.createdAt?.toDate
+    ? bill.createdAt.toDate().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+    : new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }));
 
-  let message = `Hello *${customerName}* 👋,
+  const resolvedUrl = invoiceUrl || `https://software.srirajugheesweets.in/appinvoices/${encodeURIComponent(String(billNo))}`;
 
-Greetings from *${storeName}*!
-Here is your Tax Invoice for Bill *#${billNo}*:
+  return `🧾 Your Invoice Is Ready!
 
-📅 *Date:* ${billDate}
-🏬 *Store:* ${storeName}
-📦 *Items:* ${itemCount} ${itemCount === 1 ? 'item' : 'items'}
-💰 *Grand Total:* ₹${totalAmount}`;
+Hello ${customerName} 👋
 
-  if (invoiceUrl) {
-    message += `\n\n📄 *View / Download Tax Invoice:*\n${invoiceUrl}`;
-  } else if (items.length > 0) {
-    message += `\n\n📋 *Purchased Items:*`;
-    items.forEach((item, idx) => {
-      const isWeight = item.unit === 'Weight' || item.weightUnit;
-      const qtyStr = isWeight ? `${item.quantity} kg` : `${item.quantity} ${item.unit || 'pcs'}`;
-      message += `\n${idx + 1}. ${item.name} (${qtyStr}) - ₹${Number(item.total || 0).toFixed(2)}`;
-    });
-  }
+Thank you for your purchase! Your invoice has been generated successfully.
 
-  message += `\n\nThank you for choosing Raju Ghee Sweets! Taste the authentic pure ghee tradition. 🙏`;
+📋 Invoice: #${billNo}
+💰 Amount: ₹${totalAmount}
+📅 Date: ${billDate}
 
-  return message;
+Your invoice is ready to view. Tap the link below to check your complete invoice details:
+${resolvedUrl}
+
+Thank you for choosing us! 🙏`;
 };
 
 /**

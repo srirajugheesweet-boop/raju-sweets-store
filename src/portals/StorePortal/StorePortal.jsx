@@ -75,7 +75,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import './StorePortal.css';
 import '../../pages/Orders/Orders.css';
 import Payments from '../../pages/Payments/Payments';
-import { triggerWhatsAppOrderReady, triggerWhatsAppOrderConfirmation } from '../../utils/whatsapp';
+import { triggerWhatsAppOrderReady, triggerWhatsAppOrderConfirmation, triggerWhatsAppInvoice } from '../../utils/whatsapp';
 import { sendEventNotification } from '../../utils/notificationService';
 
 
@@ -2530,6 +2530,10 @@ const StorePortal = () => {
       const docRef = await addDoc(collection(db, 'bills'), billData);
       await addDoc(collection(db, 'stores', id, 'bills'), { ...billData, id: docRef.id }).catch(() => { });
       toast.success(`Bill settled successfully: ${billId}`);
+
+      if (billData.customerPhone && String(billData.customerPhone).trim()) {
+        setTimeout(() => triggerWhatsAppInvoice({ id: docRef.id, ...billData }, { silent: true }), 500);
+      }
 
       setCart([]);
       setPosDiscount('');
