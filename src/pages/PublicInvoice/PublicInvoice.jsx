@@ -19,6 +19,7 @@ import { numberToWords as a4NumberToWords } from '../../utils/invoice';
 import { numberToWords as thermalNumberToWords } from '../../utils/printReceiptHelper';
 import { formatPaymentModeDisplay } from '../../components/SplitPaymentSelector/SplitPaymentSelector';
 import { getCachedInvoiceSettings } from '../../utils/invoiceSettings';
+import { isIOSDevice, saveOrSharePdf } from '../../utils/pdfDownload';
 import '../../components/A4InvoiceModal/A4InvoiceModal.css';
 import './PublicInvoice.css';
 
@@ -59,6 +60,7 @@ const PublicInvoice = () => {
   // View Tab & Export Actions
   const [activeTab, setActiveTab] = useState('a4'); // 'a4' default | 'thermal'
   const [isDownloading, setIsDownloading] = useState(false);
+  const [iosReadyPdf, setIosReadyPdf] = useState(null); // { blobUrl, file, filename }
 
   const a4SheetRef = useRef(null);
   const thermalSheetRef = useRef(null);
@@ -176,9 +178,24 @@ const PublicInvoice = () => {
     };
   }, [decodedId, apiUrl]);
 
+  // Revoke any previous iOS blob URL on change or unmount
+  useEffect(() => {
+    return () => {
+      if (iosReadyPdf?.blobUrl) {
+        URL.revokeObjectURL(iosReadyPdf.blobUrl);
+      }
+    };
+  }, [iosReadyPdf]);
+
   // Download PDF for active tab (A4 or Thermal)
   const handleDownload = async () => {
     const displayId = record?.billId || record?.orderId || record?.id || decodedId || 'Invoice';
+    const ios = isIOSDevice();
+
+    if (iosReadyPdf?.blobUrl) {
+      URL.revokeObjectURL(iosReadyPdf.blobUrl);
+      setIosReadyPdf(null);
+    }
 
     if (activeTab === 'a4') {
       if (!a4SheetRef.current) return;
@@ -187,7 +204,7 @@ const PublicInvoice = () => {
 
       try {
         const canvas = await html2canvas(a4SheetRef.current, {
-          scale: 2,
+          scale: ios ? 1.5 : 2,
           useCORS: true,
           backgroundColor: '#ffffff',
           logging: false
@@ -217,8 +234,23 @@ const PublicInvoice = () => {
           }
         }
 
-        pdf.save(`Invoice_${displayId}.pdf`);
-        toast.success('A4 Invoice PDF downloaded!', { id: toastId });
+        const filename = `Invoice_${displayId}.pdf`;
+        const res = await saveOrSharePdf(pdf, filename);
+
+        if (res.status === 'downloaded') {
+          toast.success('A4 Invoice PDF downloaded!', { id: toastId });
+        } else if (res.status === 'shared') {
+          toast.success('PDF ready to save!', { id: toastId });
+        } else if (res.status === 'cancelled') {
+          toast.dismiss(toastId);
+        } else {
+          setIosReadyPdf({
+            blobUrl: res.blobUrl,
+            file: res.file,
+            filename: res.filename
+          });
+          toast.success('PDF ready! Tap Save / Open PDF below.', { id: toastId });
+        }
       } catch (err) {
         console.error('A4 PDF download error:', err);
         toast.error('Failed to download PDF. Please try Print.', { id: toastId });
@@ -232,7 +264,7 @@ const PublicInvoice = () => {
 
       try {
         const canvas = await html2canvas(thermalSheetRef.current, {
-          scale: 2.5,
+          scale: ios ? 2 : 2.5,
           useCORS: true,
           backgroundColor: '#ffffff',
           logging: false
@@ -252,13 +284,42 @@ const PublicInvoice = () => {
         });
 
         pdf.addImage(imgData, 'JPEG', marginMm, marginMm, contentWidthMm, contentHeightMm);
-        pdf.save(`Thermal_Invoice_${displayId}.pdf`);
-        toast.success('Thermal Receipt PDF downloaded!', { id: toastId });
+        const filename = `Thermal_Invoice_${displayId}.pdf`;
+        const res = await saveOrSharePdf(pdf, filename);
+
+        if (res.status === 'downloaded') {
+          toast.success('Thermal Receipt PDF downloaded!', { id: toastId });
+        } else if (res.status === 'shared') {
+          toast.success('Thermal PDF ready to save!', { id: toastId });
+        } else if (res.status === 'cancelled') {
+          toast.dismiss(toastId);
+        } else {
+          setIosReadyPdf({
+            blobUrl: res.blobUrl,
+            file: res.file,
+            filename: res.filename
+          });
+          toast.success('Thermal PDF ready! Tap Save / Open PDF below.', { id: toastId });
+        }
       } catch (err) {
         console.error('Thermal PDF download error:', err);
         toast.error('Failed to download thermal receipt. Please try Print.', { id: toastId });
       } finally {
         setIsDownloading(false);
+      }
+    }
+  };
+
+  const handleIosShareTap = async () => {
+    if (!iosReadyPdf?.file || !navigator.share) return;
+    try {
+      await navigator.share({
+        files: [iosReadyPdf.file],
+        title: iosReadyPdf.filename
+      });
+    } catch (err) {
+      if (err?.name !== 'AbortError') {
+        window.open(iosReadyPdf.blobUrl, '_blank', 'noopener,noreferrer');
       }
     }
   };
@@ -458,6 +519,45 @@ const PublicInvoice = () => {
           </button>
         </div>
       </header>
+
+      {/* iOS Synchronous PDF Ready Bar (shown only if iOS blocked async download/share) */}
+      {iosReadyPdf && (
+        <div className="pub-ios-pdf-bar">
+          <span>
+            PDF ready: <strong>{iosReadyPdf.filename}</strong>
+          </span>
+          <div className="pub-ios-pdf-actions">
+            {iosReadyPdf.file && navigator.share && (
+              <button
+                type="button"
+                className="a4-btn a4-btn-download"
+                onClick={handleIosShareTap}
+              >
+                <Download size={14} />
+                <span>Save / Share PDF</span>
+              </button>
+            )}
+            <a
+              href={iosReadyPdf.blobUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download={iosReadyPdf.filename}
+              className="a4-btn a4-btn-print"
+              style={{ textDecoration: 'none' }}
+            >
+              <FileText size={14} />
+              <span>Open PDF</span>
+            </a>
+            <button
+              type="button"
+              className="pub-ios-pdf-dismiss"
+              onClick={() => setIosReadyPdf(null)}
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Canvas Preview Body */}
       <main className="pub-inv-canvas">

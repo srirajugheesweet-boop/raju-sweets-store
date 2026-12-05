@@ -344,6 +344,38 @@
   flex-wrap: wrap;
 }
 
+.pub-ios-pdf-bar {
+  background: #eff6ff;
+  border-bottom: 1px solid #bfdbfe;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #1e3a8a;
+}
+
+.pub-ios-pdf-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pub-ios-pdf-dismiss {
+  background: transparent;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+  border-radius: 6px;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .pub-inv-canvas {
   flex: 1;
   padding: 24px 16px 40px;
@@ -453,7 +485,8 @@
     background: #ffffff !important;
   }
 
-  .pub-inv-topbar {
+  .pub-inv-topbar,
+  .pub-ios-pdf-bar {
     display: none !important;
   }
 
