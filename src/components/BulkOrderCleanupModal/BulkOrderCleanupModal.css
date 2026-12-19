@@ -46,7 +46,7 @@
   justify-content: space-between;
   align-items: flex-start;
   padding: 20px 24px;
-  background: linear-gradient(135deg, #0A2A1B 0%, #061A11 100%);
+  background: #A84308;
   color: #ffffff;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   flex-shrink: 0;
@@ -191,7 +191,7 @@
 
 .boc-input:focus,
 .boc-select:focus {
-  border-color: #0A2A1B;
+  border-color: #15803D;
   box-shadow: 0 0 0 3px rgba(10, 42, 27, 0.1);
 }
 
@@ -289,7 +289,7 @@
 }
 
 .boc-select-toggle-btn .text-active {
-  color: #0A2A1B;
+  color: #15803D;
 }
 
 .boc-selection-counter {
@@ -392,7 +392,7 @@
   width: 17px;
   height: 17px;
   cursor: pointer;
-  accent-color: #0A2A1B;
+  accent-color: #15803D;
   vertical-align: middle;
 }
 
@@ -403,7 +403,7 @@
 
 .boc-order-id strong {
   font-size: 13px;
-  color: #0A2A1B;
+  color: #15803D;
   font-weight: 700;
 }
 
@@ -460,7 +460,7 @@
 .boc-item-count {
   font-size: 11px;
   font-weight: 700;
-  color: #0A2A1B;
+  color: #15803D;
 }
 
 .boc-item-preview {
@@ -534,7 +534,7 @@
   height: 72px;
   border-radius: 20px;
   background: linear-gradient(135deg, rgba(10, 42, 27, 0.08) 0%, rgba(197, 160, 89, 0.15) 100%);
-  color: #0A2A1B;
+  color: #15803D;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -560,7 +560,7 @@
 }
 
 .boc-no-filter-state p strong {
-  color: #0A2A1B;
+  color: #15803D;
 }
 
 /* Loading & Empty States */
@@ -589,7 +589,7 @@
 .boc-btn-secondary {
   background: #ffffff;
   border: 1px solid #cbd5e1;
-  color: #0A2A1B;
+  color: #15803D;
   font-weight: 600;
   font-size: 13px;
   padding: 8px 16px;
@@ -600,12 +600,12 @@
 
 .boc-btn-secondary:hover {
   background: #f8fafc;
-  border-color: #0A2A1B;
+  border-color: #15803D;
 }
 
 .boc-spin {
   animation: bocSpin 1s linear infinite;
-  color: #0A2A1B;
+  color: #15803D;
 }
 
 @keyframes bocSpin {

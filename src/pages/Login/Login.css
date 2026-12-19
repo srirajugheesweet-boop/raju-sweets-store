@@ -4,17 +4,17 @@
   justify-content: center;
   align-items: center;
   padding: 20px;
-  background: linear-gradient(135deg, #F0F4F8 0%, #E2E8F0 100%);
+  background: #F4F6F9;
 }
 
 .login-card {
   width: 100%;
   max-width: 420px;
   padding: 32px;
-  background: var(--bg-secondary);
-  border-radius: 20px;
-  box-shadow: var(--shadow-lg);
-  border: 1px solid var(--border-color);
+  background: #FFFFFF;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  border: 1px solid #CBD5E1;
 }
 
 .login-logo-container {

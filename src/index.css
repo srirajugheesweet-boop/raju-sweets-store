@@ -1,35 +1,40 @@
 @import url('https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500&display=swap');
 
 :root {
-  --primary-color: #0A2A1B; /* Raju Green */
-  --primary-hover: #14422c;
-  --primary-light: #1E4D38;
-  --primary-bg-soft: #e6f4ea;
-  --accent-color: #D4AF37; /* Gold */
+  --primary-color: #15803D; /* Emerald Green CTA */
+  --primary-hover: #166534;
+  --primary-light: #16A34A;
+  --primary-bg-soft: #DCFCE7;
+  --accent-color: #A84308; /* Burnt Orange / Rust Sienna */
+  --banner-bg: #A84308;
+  --banner-bg-dark: #8A3505;
+  --table-header-bg: #8ECBF5;
+  --table-header-border: #B6DDF7;
+  --crimson-label: #991B1B;
   
-  /* Polaris Design Tokens */
-  --polaris-bg-canvas: #f1f2f4;
-  --polaris-bg-surface: #ffffff;
-  --polaris-border-subtle: #e1e3e5;
-  --polaris-border-strong: #c9cccf;
-  --polaris-text-main: #1a1a1a;
-  --polaris-text-subdued: #616161;
-  --polaris-sidebar-bg: #ebebeb;
+  /* Design Tokens */
+  --polaris-bg-canvas: #F4F6F9;
+  --polaris-bg-surface: #FFFFFF;
+  --polaris-border-subtle: #E2E8F0;
+  --polaris-border-strong: #CBD5E1;
+  --polaris-text-main: #0F172A;
+  --polaris-text-subdued: #475569;
+  --polaris-sidebar-bg: #FFFFFF;
   
-  --text-primary: #1A202C;
-  --text-secondary: #616161;
-  --bg-primary: #f1f2f4;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --bg-primary: #F4F6F9;
   --bg-secondary: #FFFFFF;
   --card-bg: #FFFFFF;
-  --border-color: #e1e3e5;
-  --error-color: #E53E3E;
-  --success-color: #38A169;
+  --border-color: #E2E8F0;
+  --error-color: #991B1B;
+  --success-color: #15803D;
   --font-family: 'Sora', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --transition: all 0.2s ease-in-out;
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-  --polaris-card-shadow: 0 1px 0 rgba(0, 0, 0, 0.05), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 10px 15px -3px rgba(15, 23, 42, 0.1);
+  --polaris-card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 * {
@@ -80,52 +85,69 @@ input, select, textarea {
 
 /* Polaris Common Component Helpers */
 .polaris-page-container {
-  padding: 20px 32px 40px;
-  max-width: 1400px;
+  padding: 10px 14px 20px;
+  max-width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 10px;
 }
 
 @media (max-width: 768px) {
   .polaris-page-container {
-    padding: 16px 16px 24px;
+    padding: 8px 10px 16px;
   }
 }
 
 
-/* Header bar on pages */
+/* Burnt Orange Page Banner Bar */
 .polaris-header-bar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 0;
-  gap: 16px;
+  gap: 10px;
   flex-wrap: wrap;
+  background: var(--banner-bg, #A84308);
+  color: #ffffff;
+  padding: 8px 14px;
+  border-radius: 5px;
+  border: 1px solid var(--banner-bg-dark, #8A3505);
 }
 
 .polaris-page-title-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .polaris-page-title-icon {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--polaris-text-main);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 5px;
 }
 
 .polaris-page-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--polaris-text-main);
-  letter-spacing: -0.3px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: -0.2px;
   margin: 0;
+}
+
+.polaris-header-bar .polaris-btn-secondary {
+  background: #ffffff;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+.polaris-header-bar .polaris-btn-secondary:hover {
+  background: #f8fafc;
 }
 
 .polaris-header-actions {
@@ -163,26 +185,26 @@ input, select, textarea {
 }
 
 .polaris-btn-primary {
-  background: var(--primary-color, #0A2A1B);
+  background: var(--primary-color, #15803D);
   color: #ffffff !important;
-  border: 1px solid var(--primary-color, #0A2A1B);
+  border: 1px solid var(--primary-color, #15803D);
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
-  height: 36px;
-  padding: 0 16px;
+  height: 34px;
+  padding: 0 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
 .polaris-btn-primary:hover {
-  background: var(--primary-hover, #14422c);
-  border-color: var(--primary-hover, #14422c);
+  background: var(--primary-hover, #166534);
+  border-color: var(--primary-hover, #166534);
 }
 
 
@@ -190,22 +212,22 @@ input, select, textarea {
 .polaris-card {
   background: var(--polaris-bg-surface);
   border: 1px solid var(--polaris-border-subtle);
-  border-radius: 12px;
+  border-radius: 5px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
   overflow: hidden;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
 }
 
 /* Polaris Top Metrics Summary Card */
 .polaris-metrics-card {
   background: #ffffff;
   border: 1px solid var(--polaris-border-subtle);
-  border-radius: 12px;
-  padding: 16px 20px;
-  margin-bottom: 20px;
+  border-radius: 5px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
 }
 
 .polaris-metric-item {
@@ -287,24 +309,37 @@ input, select, textarea {
 }
 
 .polaris-table th {
-  background: #f7f7f8;
-  color: var(--polaris-text-subdued);
+  background: var(--table-header-bg, #8ECBF5);
+  color: #0F172A;
   font-weight: 600;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--polaris-border-subtle);
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--table-header-border, #B6DDF7);
+  border-right: 1px solid var(--table-header-border, #B6DDF7);
   white-space: nowrap;
-  font-size: 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.polaris-table th:last-child {
+  border-right: none;
 }
 
 .polaris-table td {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--polaris-border-subtle);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--polaris-border-subtle, #E2E8F0);
+  border-right: 1px solid var(--polaris-border-subtle, #E2E8F0);
   color: var(--polaris-text-main);
   vertical-align: middle;
+  font-size: 12px;
+}
+
+.polaris-table td:last-child {
+  border-right: none;
 }
 
 .polaris-table tr:hover td {
-  background: #f9fafb;
+  background: #F8FAFC;
 }
 
 /* Product item cell layout */

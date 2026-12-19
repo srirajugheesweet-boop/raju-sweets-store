@@ -449,7 +449,7 @@ const Settings = () => {
                     <div className="settings-preview-brand">
                       <img src={activePreviewLogo} alt="Active Invoice Logo" />
                       <div>
-                        <div style={{ fontSize: '16px', fontWeight: '800', color: '#0A2A1B' }}>
+                        <div style={{ fontSize: '16px', fontWeight: '800', color: '#15803D' }}>
                           RAJU GHEE SWEETS
                         </div>
                         <div style={{ fontSize: '11px', color: '#b45309', fontWeight: '700' }}>

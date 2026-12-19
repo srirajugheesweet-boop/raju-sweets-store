@@ -1,8 +1,8 @@
 /* Quotations Module Styling - Raju Ghee Sweets */
 
 .quotations-container {
-  padding: 24px 32px 48px;
-  max-width: 1600px;
+  padding: 10px 14px 20px;
+  max-width: 100%;
   margin: 0 auto;
   font-family: var(--font-family);
   animation: fadeIn 0.25s ease-out;
@@ -19,52 +19,55 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
+  gap: 10px;
+  margin-bottom: 10px;
+  background: #A84308;
+  border: 1px solid #8A3505;
+  border-radius: 5px;
+  padding: 8px 14px;
+  color: #FFFFFF;
 }
 
 .quotations-title-group h1 {
-  font-size: 24px;
-  font-weight: 700;
-  color: #0A2A1B;
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFFFFF;
   margin: 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .quotations-title-group p {
-  font-size: 13px;
-  color: #64748b;
-  margin: 4px 0 0;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 1px 0 0;
 }
 
 .quotations-header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
 
 .btn-primary-action {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #0A2A1B;
+  background: #15803D;
   color: #ffffff;
-  padding: 10px 20px;
-  border-radius: 10px;
+  padding: 0 16px;
+  height: 34px;
+  border-radius: 6px;
   font-size: 13px;
-  font-weight: 600;
-  border: 1px solid #0A2A1B;
+  font-weight: 500;
+  border: 1px solid #15803D;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(10, 42, 27, 0.15);
+  transition: all 0.15s ease;
 }
 
 .btn-primary-action:hover {
-  background: #14422c;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(10, 42, 27, 0.2);
+  background: #166534;
 }
 
 .btn-secondary-action {
@@ -119,7 +122,7 @@
 .stat-info .stat-value {
   font-size: 20px;
   font-weight: 700;
-  color: #0A2A1B;
+  color: #15803D;
   margin: 0;
   line-height: 1.2;
 }
@@ -207,8 +210,8 @@
   display: inline-block;
   padding: 3px 8px;
   border-radius: 6px;
-  background: #e6f4ea;
-  color: #0A2A1B;
+  background: #DCFCE7;
+  color: #15803D;
   font-weight: 700;
   font-size: 12px;
 }
@@ -226,7 +229,7 @@
 
 .qt-client-business {
   font-size: 12px;
-  color: #0A2A1B;
+  color: #15803D;
   font-weight: 600;
 }
 
@@ -333,7 +336,7 @@
 .qt-card-title {
   font-size: 15px;
   font-weight: 700;
-  color: #0A2A1B;
+  color: #15803D;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -377,7 +380,7 @@
 
 .qt-field-group input:focus,
 .qt-field-group textarea:focus {
-  border-color: #0A2A1B;
+  border-color: #15803D;
   box-shadow: 0 0 0 3px rgba(10, 42, 27, 0.1);
 }
 
@@ -495,7 +498,7 @@
 }
 
 .qt-category-pill.active {
-  background: #0A2A1B;
+  background: #15803D;
   color: #ffffff;
 }
 
@@ -532,14 +535,14 @@
 }
 
 .qt-product-card:hover {
-  border-color: #0A2A1B;
+  border-color: #15803D;
   box-shadow: 0 4px 12px rgba(10, 42, 27, 0.08);
 }
 
 .qt-product-card.selected-in-cart {
-  border-color: #0A2A1B;
+  border-color: #15803D;
   background: #fbfdfb;
-  box-shadow: 0 0 0 1px #0A2A1B;
+  box-shadow: 0 0 0 1px #15803D;
 }
 
 .qt-card-thumb-wrap {
@@ -585,7 +588,7 @@
 .qt-price-label {
   font-size: 14px;
   font-weight: 800;
-  color: #0A2A1B;
+  color: #15803D;
   white-space: nowrap;
 }
 
@@ -625,9 +628,9 @@
 }
 
 .qt-btn-add-item:hover {
-  background: #0A2A1B;
+  background: #15803D;
   color: #ffffff;
-  border-color: #0A2A1B;
+  border-color: #15803D;
 }
 
 .qt-btn-weight-select {
@@ -668,9 +671,9 @@
 }
 
 .qt-counter-btn:hover {
-  background: #0A2A1B;
+  background: #15803D;
   color: #ffffff;
-  border-color: #0A2A1B;
+  border-color: #15803D;
 }
 
 .qt-counter-input {
@@ -698,7 +701,7 @@
 }
 
 .qt-counter-input:focus {
-  border-color: #0A2A1B;
+  border-color: #15803D;
   box-shadow: 0 0 0 2px rgba(10, 42, 27, 0.1);
 }
 
@@ -743,7 +746,7 @@
 .qt-summary-title {
   font-size: 15px;
   font-weight: 700;
-  color: #0A2A1B;
+  color: #15803D;
   margin: 0;
   display: flex;
   align-items: center;
@@ -808,7 +811,7 @@
 .qt-item-row-total {
   font-size: 13px;
   font-weight: 700;
-  color: #0A2A1B;
+  color: #15803D;
   min-width: 60px;
   text-align: right;
 }
@@ -881,7 +884,7 @@
 }
 
 .qt-discount-type-btn.active {
-  background: #0A2A1B;
+  background: #15803D;
   color: #ffffff;
 }
 
@@ -928,8 +931,8 @@
 .qt-total-line.grand {
   font-size: 17px;
   font-weight: 800;
-  color: #0A2A1B;
-  border-top: 2px solid #0A2A1B;
+  color: #15803D;
+  border-top: 2px solid #15803D;
   padding-top: 8px;
   margin-top: 4px;
 }
@@ -938,7 +941,7 @@
   width: 100%;
   padding: 12px;
   border-radius: 10px;
-  background: #0A2A1B;
+  background: #15803D;
   color: #ffffff;
   font-size: 14px;
   font-weight: 700;
@@ -953,7 +956,7 @@
 }
 
 .qt-save-btn:hover:not(:disabled) {
-  background: #14422c;
+  background: #166534;
   transform: translateY(-1px);
 }
 
@@ -1049,9 +1052,9 @@
 }
 
 .qt-weight-preset-chip:hover {
-  background: #e6f4ea;
-  border-color: #0A2A1B;
-  color: #0A2A1B;
+  background: #DCFCE7;
+  border-color: #15803D;
+  color: #15803D;
 }
 
 /* Quotation Saved Success Modal */
@@ -1174,7 +1177,7 @@
     bottom: 0;
     left: 0;
     right: 0;
-    background: #0A2A1B;
+    background: #15803D;
     color: #ffffff;
     padding: 12px 18px;
     z-index: 99;
@@ -1207,7 +1210,7 @@
 
   .qt-mobile-view-summary-btn {
     background: #ffffff;
-    color: #0A2A1B;
+    color: #15803D;
     border: none;
     border-radius: 8px;
     padding: 8px 14px;

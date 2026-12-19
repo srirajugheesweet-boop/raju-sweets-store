@@ -651,7 +651,7 @@ const WalkInSales = () => {
                                         <td colSpan={4} style={{ textAlign: 'right', fontWeight: '700', color: '#4b5563' }}>
                                           Grand Total:
                                         </td>
-                                        <td style={{ textAlign: 'right', fontWeight: '800', color: 'var(--primary-color, #0A2A1B)', fontSize: '13px' }}>
+                                        <td style={{ textAlign: 'right', fontWeight: '800', color: 'var(--primary-color, #15803D)', fontSize: '13px' }}>
                                           ₹{Number(bill.totalAmount || 0).toFixed(2)}
                                         </td>
                                       </tr>

@@ -1,46 +1,51 @@
 .cust-container {
-  padding: 30px;
+  padding: 10px 14px;
   width: 100%;
-  min-height: calc(100vh - 100px);
+  min-height: calc(100vh - 52px);
+  background: #F4F6F9;
 }
 
 .cust-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
+  margin-bottom: 10px;
+  background: #A84308;
+  border: 1px solid #8A3505;
+  border-radius: 5px;
+  padding: 8px 14px;
+  color: #FFFFFF;
 }
 
 .cust-header-info h1 {
-  font-size: 28px;
-  font-weight: 800;
-  color: var(--text-primary);
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFFFFF;
   margin: 0;
 }
 
 .cust-header-info p {
-  color: var(--text-secondary);
-  font-size: 14px;
-  margin-top: 4px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11.5px;
+  margin-top: 1px;
 }
 
 .cust-add-btn {
-  height: 40px;
-  padding: 0 24px;
-  background: var(--primary-color);
+  height: 34px;
+  padding: 0 16px;
+  background: #15803D;
   color: #FFFFFF;
-  border-radius: 10px;
-  font-weight: 700;
+  border: 1px solid #15803D;
+  border-radius: 6px;
+  font-weight: 500;
   display: flex;
   align-items: center;
-  gap: 10px;
-  transition: var(--transition);
-  box-shadow: 0 4px 15px rgba(10, 42, 27, 0.2);
+  gap: 8px;
+  transition: all 0.15s ease;
 }
 
 .cust-add-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(10, 42, 27, 0.3);
+  background: #166534;
 }
 
 /* Layout */

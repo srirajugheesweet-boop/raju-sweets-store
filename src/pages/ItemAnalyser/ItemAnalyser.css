@@ -43,21 +43,26 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 10px;
+  background: #A84308;
+  border: 1px solid #8A3505;
+  border-radius: 5px;
+  padding: 8px 14px;
+  color: #FFFFFF;
 }
 
 .ia-header-title-group {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .ia-header-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  background: rgba(10, 42, 27, 0.08);
-  color: var(--primary-color, #0A2A1B);
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -65,17 +70,17 @@
 }
 
 .ia-page-title {
-  font-size: 22px;
-  font-weight: 700;
-  color: var(--polaris-text-main, #202223);
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFFFFF;
   margin: 0;
   line-height: 1.2;
 }
 
 .ia-page-subtitle {
-  font-size: 13px;
-  color: var(--polaris-text-subdued, #6d7175);
-  margin: 4px 0 0 0;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.85);
+  margin: 1px 0 0 0;
 }
 
 .ia-header-actions-group {
@@ -329,7 +334,7 @@
 /* ACTIVE SELECTED ITEM SHOWCASE BANNER                                       */
 /* ========================================================================== */
 .ia-active-item-banner {
-  background: linear-gradient(135deg, #0A2A1B 0%, #15452e 100%);
+  background: linear-gradient(135deg, #15803D 0%, #166534 100%);
   color: #ffffff;
   border-radius: 10px;
   padding: 16px 20px;

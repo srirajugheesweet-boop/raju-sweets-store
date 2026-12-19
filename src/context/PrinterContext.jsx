@@ -1,8 +1,46 @@
-import React, { createContext, useContext, useState, useRef } from 'react';
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from 'react';
 import { buildReceiptESCPOS, buildOrderESCPOS } from '../utils/printReceiptHelper';
 import toast from 'react-hot-toast';
 
 const PrinterContext = createContext(null);
+const SAVED_PRINTER_KEY = 'raju_saved_printer';
+
+const ALL_BT_SERVICES = [
+  '000018f0-0000-1000-8000-00805f9b34fb',
+  'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
+  '49535343-fe7d-4ae5-8fa9-9fafd205e455',
+  '0000fff0-0000-1000-8000-00805f9b34fb',
+  '0000ff00-0000-1000-8000-00805f9b34fb',
+  '0000e025-0000-1000-8000-00805f9b34fb',
+  '0000ae00-0000-1000-8000-00805f9b34fb',
+  '0000ae30-0000-1000-8000-00805f9b34fb',
+  '0000fee7-0000-1000-8000-00805f9b34fb',
+  '00001101-0000-1000-8000-00805f9b34fb',
+  '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+  'bef8d6c0-9c21-11e2-9e96-0800200c9a66',
+  '00001800-0000-1000-8000-00805f9b34fb',
+  '00001801-0000-1000-8000-00805f9b34fb',
+  '0000180a-0000-1000-8000-00805f9b34fb'
+];
+
+const readSavedPrinter = () => {
+  try {
+    const raw = localStorage.getItem(SAVED_PRINTER_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
+const writeSavedPrinter = (config) => {
+  try {
+    if (!config) {
+      localStorage.removeItem(SAVED_PRINTER_KEY);
+    } else {
+      localStorage.setItem(SAVED_PRINTER_KEY, JSON.stringify(config));
+    }
+  } catch (_) {}
+};
 
 export const PrinterProvider = ({ children }) => {
   const [bluetoothConnected, setBluetoothConnected] = useState(false);
@@ -12,8 +50,86 @@ export const PrinterProvider = ({ children }) => {
   const [btDevices, setBtDevices] = useState([]);
   const [connectingBtDevice, setConnectingBtDevice] = useState(null);
   const [showBluetoothModal, setShowBluetoothModal] = useState(false);
+  const [showPrinterSelectModal, setShowPrinterSelectModal] = useState(false);
+  const [savedPrinter, setSavedPrinter] = useState(() => readSavedPrinter());
 
   const printerCharacteristicRef = useRef(null);
+  const btDeviceRef = useRef(null);
+
+  const findWritableCharacteristic = async (device) => {
+    const server = await device.gatt.connect();
+    await new Promise(r => setTimeout(r, 400));
+
+    let characteristic = null;
+    try {
+      const services = await server.getPrimaryServices();
+      for (const service of services) {
+        try {
+          const chs = await service.getCharacteristics();
+          for (const ch of chs) {
+            if (ch.properties.write || ch.properties.writeWithoutResponse) {
+              characteristic = ch;
+              break;
+            }
+          }
+        } catch (e) {
+          console.warn("Error scanning characteristics on service:", service.uuid, e);
+        }
+        if (characteristic) break;
+      }
+    } catch (broadErr) {
+      console.warn("Broad getPrimaryServices failed, scanning known service UUIDs:", broadErr);
+    }
+
+    if (!characteristic) {
+      for (const uuid of ALL_BT_SERVICES) {
+        try {
+          const service = await server.getPrimaryService(uuid);
+          const chs = await service.getCharacteristics();
+          for (const ch of chs) {
+            if (ch.properties.write || ch.properties.writeWithoutResponse) {
+              characteristic = ch;
+              break;
+            }
+          }
+        } catch (_) {}
+        if (characteristic) break;
+      }
+    }
+
+    return characteristic;
+  };
+
+  const activateBluetoothDevice = useCallback(async (device, { silent = false } = {}) => {
+    const characteristic = await findWritableCharacteristic(device);
+    if (!characteristic) {
+      throw new Error("Could not find writable GATT characteristic on this Bluetooth device. Make sure the printer is turned on and not paired to another device.");
+    }
+
+    printerCharacteristicRef.current = characteristic;
+    btDeviceRef.current = device;
+    const devName = device.name || 'Bluetooth Printer';
+    setConnectedDevice(devName);
+    setBluetoothConnected(true);
+
+    const config = { type: 'bluetooth', id: device.id, name: devName };
+    writeSavedPrinter(config);
+    setSavedPrinter(config);
+
+    if (!device.__rajuDisconnectHooked) {
+      device.__rajuDisconnectHooked = true;
+      device.addEventListener('gattserverdisconnected', () => {
+        printerCharacteristicRef.current = null;
+        setConnectedDevice(null);
+        setBluetoothConnected(false);
+        if (!silent) {
+          toast.error("Bluetooth printer disconnected.");
+        }
+      });
+    }
+
+    return devName;
+  }, []);
 
   // --- Bluetooth Connection Operations ---
   const handleBluetoothConnect = async () => {
@@ -22,24 +138,6 @@ export const PrinterProvider = ({ children }) => {
       return;
     }
 
-    const ALL_BT_SERVICES = [
-      '000018f0-0000-1000-8000-00805f9b34fb',
-      'e7810a71-73ae-499d-8c15-faa9aef0c3f2',
-      '49535343-fe7d-4ae5-8fa9-9fafd205e455',
-      '0000fff0-0000-1000-8000-00805f9b34fb',
-      '0000ff00-0000-1000-8000-00805f9b34fb',
-      '0000e025-0000-1000-8000-00805f9b34fb',
-      '0000ae00-0000-1000-8000-00805f9b34fb',
-      '0000ae30-0000-1000-8000-00805f9b34fb',
-      '0000fee7-0000-1000-8000-00805f9b34fb',
-      '00001101-0000-1000-8000-00805f9b34fb',
-      '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
-      'bef8d6c0-9c21-11e2-9e96-0800200c9a66',
-      '00001800-0000-1000-8000-00805f9b34fb',
-      '00001801-0000-1000-8000-00805f9b34fb',
-      '0000180a-0000-1000-8000-00805f9b34fb'
-    ];
-
     try {
       const device = await navigator.bluetooth.requestDevice({
         acceptAllDevices: true,
@@ -47,76 +145,17 @@ export const PrinterProvider = ({ children }) => {
       });
 
       toast.loading(`Connecting to ${device.name || 'Bluetooth Printer'}...`, { id: 'bt-pair' });
-      const server = await device.gatt.connect();
-
-      // Allow 400ms for peripheral GATT connection to stabilize
-      await new Promise(r => setTimeout(r, 400));
-
-      let characteristic = null;
-
-      // 1. Broad service scan
-      try {
-        const services = await server.getPrimaryServices();
-        for (const service of services) {
-          try {
-            const chs = await service.getCharacteristics();
-            for (const ch of chs) {
-              if (ch.properties.write || ch.properties.writeWithoutResponse) {
-                characteristic = ch;
-                break;
-              }
-            }
-          } catch (e) {
-            console.warn("Error scanning characteristics on service:", service.uuid, e);
-          }
-          if (characteristic) break;
-        }
-      } catch (broadErr) {
-        console.warn("Broad getPrimaryServices failed, scanning known service UUIDs:", broadErr);
-      }
-
-      // 2. Fallback to individual known printer UUIDs
-      if (!characteristic) {
-        for (const uuid of ALL_BT_SERVICES) {
-          try {
-            const service = await server.getPrimaryService(uuid);
-            const chs = await service.getCharacteristics();
-            for (const ch of chs) {
-              if (ch.properties.write || ch.properties.writeWithoutResponse) {
-                characteristic = ch;
-                break;
-              }
-            }
-          } catch (_) {}
-          if (characteristic) break;
-        }
-      }
-
-      if (!characteristic) {
-        throw new Error("Could not find writable GATT characteristic on this Bluetooth device. Make sure the printer is turned on and not paired to another device.");
-      }
-
-      printerCharacteristicRef.current = characteristic;
-      setConnectedDevice(device.name || 'Bluetooth Printer');
-      setBluetoothConnected(true);
+      const devName = await activateBluetoothDevice(device, { silent: false });
 
       toast.dismiss('bt-pair');
-      toast.success(`Connected to Bluetooth thermal printer: ${device.name || 'Printer'}!`);
-
-      device.addEventListener('gattserverdisconnected', () => {
-        printerCharacteristicRef.current = null;
-        setConnectedDevice(null);
-        setBluetoothConnected(false);
-        toast.error("Bluetooth printer disconnected.");
-      });
-
+      toast.success(`Connected to Bluetooth thermal printer: ${devName}!`);
+      setShowPrinterSelectModal(false);
     } catch (err) {
       toast.dismiss('bt-pair');
       console.error("Bluetooth pairing connection error: ", err);
 
       if (err.name === 'NotFoundError') {
-        setShowBluetoothModal(true);
-        restartBtScan();
+        toast('No Bluetooth printer selected.');
       } else {
         toast.error(`Bluetooth connection failed: ${err.message || 'Check printer power and Bluetooth pairing'}`);
       }
@@ -148,12 +187,22 @@ export const PrinterProvider = ({ children }) => {
   };
 
   const disconnectPrinter = () => {
+    try {
+      if (btDeviceRef.current?.gatt?.connected) {
+        btDeviceRef.current.gatt.disconnect();
+      }
+    } catch (_) {}
     if (connectedDevice) {
       toast.success(`Disconnected from printer: ${connectedDevice}`);
     }
     setBluetoothConnected(false);
     setConnectedDevice(null);
     printerCharacteristicRef.current = null;
+    btDeviceRef.current = null;
+    if (readSavedPrinter()?.type === 'bluetooth') {
+      writeSavedPrinter(null);
+      setSavedPrinter(null);
+    }
   };
 
   // --- Global Print Output Triggers (Hardware writers) ---
@@ -290,6 +339,33 @@ export const PrinterProvider = ({ children }) => {
     return await printHTMLContent(htmlContent);
   };
 
+  const activateWebUsbDevice = useCallback(async (device, { silent = false } = {}) => {
+    const { epNumber, ifaceNumber, outEndpoint } = await setupWebUsbPrinterDevice(device);
+    webUsbEndpointNumRef.current = epNumber;
+    webUsbIfaceNumRef.current = ifaceNumber;
+    webUsbEndpointRef.current = outEndpoint || { endpointNumber: epNumber };
+    webUsbDeviceRef.current = device;
+
+    const devName = device.productName || device.manufacturerName || `USB Printer (VID:${device.vendorId})`;
+    setWebUsbDevice(devName);
+    setWebUsbConnected(true);
+
+    const config = {
+      type: 'webusb',
+      vendorId: device.vendorId,
+      productId: device.productId,
+      serialNumber: device.serialNumber || '',
+      name: devName
+    };
+    writeSavedPrinter(config);
+    setSavedPrinter(config);
+
+    if (!silent) {
+      toast.success(`Connected to ${devName}! Now printing goes directly to USB 🖨️`);
+    }
+    return devName;
+  }, []);
+
   const handleWebUSBConnect = async () => {
     if (!navigator.usb) {
       if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
@@ -304,16 +380,8 @@ export const PrinterProvider = ({ children }) => {
       const device = await navigator.usb.requestDevice({ filters: [] });
       toast.dismiss('webusb-pick');
 
-      const { epNumber, ifaceNumber, outEndpoint } = await setupWebUsbPrinterDevice(device);
-      webUsbEndpointNumRef.current = epNumber;
-      webUsbIfaceNumRef.current = ifaceNumber;
-      webUsbEndpointRef.current = outEndpoint || { endpointNumber: epNumber };
-      webUsbDeviceRef.current = device;
-
-      const devName = device.productName || device.manufacturerName || `USB Printer (VID:${device.vendorId})`;
-      setWebUsbDevice(devName);
-      setWebUsbConnected(true);
-      toast.success(`Connected to ${devName}! Now printing goes directly to USB 🖨️`);
+      await activateWebUsbDevice(device, { silent: false });
+      setShowPrinterSelectModal(false);
     } catch (err) {
       toast.dismiss('webusb-pick');
       if (err.name === 'NotFoundError') {
@@ -338,8 +406,101 @@ export const PrinterProvider = ({ children }) => {
     setWebUsbDevice(null);
     webUsbDeviceRef.current = null;
     webUsbEndpointRef.current = null;
+    if (readSavedPrinter()?.type === 'webusb') {
+      writeSavedPrinter(null);
+      setSavedPrinter(null);
+    }
     toast.success("Disconnected WebUSB printer.");
   };
+
+  // Auto-reconnect previously paired USB or Bluetooth printer on startup and USB plug/unplug events
+  useEffect(() => {
+    let cancelled = false;
+    const saved = readSavedPrinter();
+
+    const tryReconnectSaved = async () => {
+      if (!saved || cancelled) return;
+      if (saved.type === 'webusb' && navigator.usb?.getDevices) {
+        try {
+          const devices = await navigator.usb.getDevices();
+          const match = devices.find(
+            (d) =>
+              d.vendorId === saved.vendorId &&
+              d.productId === saved.productId &&
+              (!saved.serialNumber || d.serialNumber === saved.serialNumber)
+          ) || devices.find((d) => d.vendorId === saved.vendorId && d.productId === saved.productId);
+          if (match && !cancelled) {
+            const devName = await activateWebUsbDevice(match, { silent: true });
+            toast.success(`Auto-connected USB printer: ${devName}`, { id: 'auto-printer' });
+          }
+        } catch (err) {
+          console.warn('WebUSB auto-reconnect skipped:', err?.message || err);
+        }
+      } else if (saved.type === 'bluetooth' && navigator.bluetooth?.getDevices) {
+        try {
+          const devices = await navigator.bluetooth.getDevices();
+          const match = devices.find((d) => (saved.id && d.id === saved.id) || (saved.name && d.name === saved.name));
+          if (match && !cancelled) {
+            try {
+              const devName = await activateBluetoothDevice(match, { silent: true });
+              toast.success(`Auto-connected Bluetooth printer: ${devName}`, { id: 'auto-printer' });
+            } catch (_) {
+              if (typeof match.watchAdvertisements === 'function') {
+                const onAdv = async () => {
+                  try {
+                    const devName = await activateBluetoothDevice(match, { silent: true });
+                    toast.success(`Auto-connected Bluetooth printer: ${devName}`, { id: 'auto-printer' });
+                    match.removeEventListener('advertisementreceived', onAdv);
+                  } catch (_) {}
+                };
+                match.addEventListener('advertisementreceived', onAdv, { once: true });
+                match.watchAdvertisements().catch(() => {});
+              }
+            }
+          }
+        } catch (err) {
+          console.warn('Bluetooth auto-reconnect skipped:', err?.message || err);
+        }
+      }
+    };
+
+    tryReconnectSaved();
+
+    const onUsbConnect = async (event) => {
+      const currentSaved = readSavedPrinter();
+      const d = event?.device;
+      if (!d || !currentSaved || currentSaved.type !== 'webusb') return;
+      if (d.vendorId === currentSaved.vendorId && d.productId === currentSaved.productId) {
+        try {
+          const devName = await activateWebUsbDevice(d, { silent: true });
+          toast.success(`USB printer reconnected: ${devName}`, { id: 'auto-printer' });
+        } catch (_) {}
+      }
+    };
+
+    const onUsbDisconnect = (event) => {
+      const d = event?.device;
+      if (webUsbDeviceRef.current && d === webUsbDeviceRef.current) {
+        setWebUsbConnected(false);
+        setWebUsbDevice(null);
+        webUsbDeviceRef.current = null;
+        webUsbEndpointRef.current = null;
+      }
+    };
+
+    if (navigator.usb) {
+      navigator.usb.addEventListener('connect', onUsbConnect);
+      navigator.usb.addEventListener('disconnect', onUsbDisconnect);
+    }
+
+    return () => {
+      cancelled = true;
+      if (navigator.usb) {
+        navigator.usb.removeEventListener('connect', onUsbConnect);
+        navigator.usb.removeEventListener('disconnect', onUsbDisconnect);
+      }
+    };
+  }, [activateWebUsbDevice, activateBluetoothDevice]);
 
   const printRawWebUSB = async (dataBytes) => {
     const device = webUsbDeviceRef.current;
@@ -589,6 +750,9 @@ export const PrinterProvider = ({ children }) => {
         connectingBtDevice,
         showBluetoothModal,
         setShowBluetoothModal,
+        showPrinterSelectModal,
+        setShowPrinterSelectModal,
+        savedPrinter,
         setShowPOSModal,
         wifiConnected,
         wifiPrinterIp,

@@ -35,7 +35,7 @@
 .pu-order-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  border-color: var(--primary-color, #0A2A1B);
+  border-color: var(--primary-color, #15803D);
 }
 
 

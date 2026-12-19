@@ -1,0 +1,282 @@
+.pcm-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 9999;
+}
+
+.pcm-dialog {
+  width: 100%;
+  max-width: 520px;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+}
+
+.pcm-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #a84308;
+  color: #ffffff;
+  border-bottom: 1px solid #8a3505;
+}
+
+.pcm-header-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pcm-header-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+
+.pcm-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.pcm-header p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.pcm-close-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pcm-close-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.pcm-body {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pcm-status-card {
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pcm-status-connected {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+}
+
+.pcm-status-saved {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.pcm-status-main {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.pcm-status-check {
+  color: #15803d;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pcm-status-saved-ico {
+  color: #2563eb;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.pcm-status-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.pcm-status-sub {
+  font-size: 11.5px;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.pcm-status-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pcm-options-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #991b1b;
+}
+
+.pcm-options-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pcm-option-card {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  border-radius: 6px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.pcm-option-card:hover {
+  border-color: #15803d;
+  background: #f0fdf4;
+  box-shadow: 0 2px 8px rgba(21, 128, 61, 0.12);
+}
+
+.pcm-option-card.active {
+  border-color: #15803d;
+  background: #f0fdf4;
+}
+
+.pcm-option-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pcm-icon-usb {
+  background: #eff6ff;
+  color: #2563eb;
+  border: 1px solid #bfdbfe;
+}
+
+.pcm-icon-bt {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+}
+
+.pcm-option-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.pcm-connected-pill {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #15803d;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.pcm-option-desc {
+  margin-top: 4px;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #64748b;
+}
+
+.pcm-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pcm-btn-secondary:hover {
+  background: #f8fafc;
+}
+
+.pcm-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #991b1b;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.pcm-btn-danger:hover {
+  background: #fee2e2;
+}
+
+.pcm-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #f4f6f9;
+  border-top: 1px solid #e2e8f0;
+}
+
+.pcm-footer-hint {
+  font-size: 11px;
+  color: #64748b;
+}
+
+@media (max-width: 560px) {
+  .pcm-options-grid {
+    grid-template-columns: 1fr;
+  }
+}

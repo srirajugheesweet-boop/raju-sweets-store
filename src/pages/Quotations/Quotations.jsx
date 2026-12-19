@@ -667,7 +667,7 @@ const Quotations = () => {
           {/* Quick Metrics */}
           <div className="quotations-stats-row">
             <div className="quotations-stat-card">
-              <div className="stat-icon-wrapper" style={{ background: '#e6f4ea', color: '#0A2A1B' }}>
+              <div className="stat-icon-wrapper" style={{ background: '#DCFCE7', color: '#15803D' }}>
                 <FileText size={22} />
               </div>
               <div className="stat-info">
@@ -790,7 +790,7 @@ const Quotations = () => {
                           </span>
                         </td>
                         <td>
-                          <span style={{ fontWeight: '700', color: '#0A2A1B', fontSize: '14px' }}>
+                          <span style={{ fontWeight: '700', color: '#15803D', fontSize: '14px' }}>
                             ₹{Number(q.grandTotal || 0).toFixed(2)}
                           </span>
                         </td>

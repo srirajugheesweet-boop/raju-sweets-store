@@ -20,36 +20,36 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  background: #ffffff;
-  padding: 16px 20px;
-  border-radius: 12px;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-  border: 1px solid var(--polaris-border-subtle, #e1e3e5);
+  margin-bottom: 10px;
+  background: #A84308;
+  padding: 8px 14px;
+  border-radius: 5px;
+  border: 1px solid #8A3505;
+  color: #FFFFFF;
 }
 
 .mu-portal-content h2 {
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--polaris-text-main, #303030);
-  margin: 0 0 4px 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin: 0 0 1px 0;
 }
 
 .mu-subtitle {
-  color: var(--polaris-text-subdued, #616467);
-  font-size: 13px;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 11.5px;
   margin: 0;
   font-weight: 500;
 }
 
 .mu-badge {
-  background: var(--primary-bg-soft, #e6f4ea);
-  color: var(--primary-color, #0A2A1B);
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-weight: 700;
+  background: rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-weight: 500;
   font-size: 12px;
-  border: 1px solid rgba(10, 42, 27, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 /* Empty State */

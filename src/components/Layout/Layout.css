@@ -4,7 +4,7 @@
   flex-direction: column;
   position: relative;
   overflow-x: hidden;
-  background: var(--polaris-bg-canvas, #f1f2f4);
+  background: var(--polaris-bg-canvas, #f4f6f9);
 }
 
 .layout-body {
@@ -17,7 +17,7 @@
 
 .main-content {
   flex: 1;
-  background: var(--polaris-bg-canvas, #f1f2f4);
+  background: var(--polaris-bg-canvas, #f4f6f9);
   min-width: 0;
   overflow-x: hidden;
 }
@@ -29,8 +29,8 @@
   left: 0;
   width: 100vw;
   height: 100vh;
-  background: rgba(10, 42, 27, 0.4);
-  backdrop-filter: blur(4px);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(3px);
   z-index: 250;
   animation: overlayFadeIn 0.2s ease-out;
 }
@@ -45,4 +45,3 @@
     flex-direction: column;
   }
 }
-

@@ -32,34 +32,35 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 20px;
-  background: white;
-  padding: 15px 20px;
-  border-radius: 16px;
-  border: 1px solid var(--border-color);
+  margin-bottom: 10px;
+  background: #A84308;
+  padding: 8px 14px;
+  border-radius: 5px;
+  border: 1px solid #8A3505;
+  color: #FFFFFF;
 }
 
 .header-left-group {
   display: flex;
   align-items: center;
-  gap: 15px;
+  gap: 10px;
 }
 
 .store-main-icon {
-  width: 48px;
-  height: 48px;
-  background: #f0fdf4;
-  color: var(--primary-color);
-  border-radius: 12px;
+  width: 34px;
+  height: 34px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .header-main-info h1 {
-  font-size: 20px;
-  color: var(--text-primary);
-  font-weight: 700;
+  font-size: 16px;
+  color: #FFFFFF;
+  font-weight: 600;
   margin: 0;
 }
 
@@ -67,7 +68,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  color: var(--text-secondary);
+  color: rgba(255, 255, 255, 0.85);
   font-size: 13px;
   margin-top: 2px;
 }

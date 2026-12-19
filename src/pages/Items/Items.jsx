@@ -912,7 +912,7 @@ const Items = () => {
             title="Bulk copy weight roundoff configuration to all weight products"
             style={{ display: 'flex', alignItems: 'center', gap: '6px' }}
           >
-            <Scale size={14} color="#0A2A1B" /> Bulk Round-Off Update
+            <Scale size={14} color="#15803D" /> Bulk Round-Off Update
           </button>
           <button className="polaris-btn polaris-btn-secondary" onClick={downloadTemplate}>
             <Download size={14} /> Export
@@ -978,7 +978,7 @@ const Items = () => {
                   style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: '600' }}
                   title="Bulk copy weight roundoff configuration to all weight products"
                 >
-                  <Scale size={14} color="#0A2A1B" /> Bulk Round-Off Update
+                  <Scale size={14} color="#15803D" /> Bulk Round-Off Update
                 </button>
               </div>
             </div>

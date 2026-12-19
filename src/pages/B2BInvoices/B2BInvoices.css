@@ -6,12 +6,12 @@
 /* ========================================================================== */
 
 .b2b-page-container {
-  padding: 24px;
-  background-color: #f8fafc;
-  min-height: calc(100vh - 60px);
+  padding: 10px 14px;
+  background-color: #F4F6F9;
+  min-height: calc(100vh - 52px);
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 10px;
   box-sizing: border-box;
 }
 
@@ -23,39 +23,43 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 10px;
   flex-wrap: wrap;
+  background: #A84308;
+  border: 1px solid #8A3505;
+  border-radius: 5px;
+  padding: 8px 14px;
+  color: #FFFFFF;
 }
 
 .b2b-header-left {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
 }
 
 .b2b-header-icon-box {
-  width: 44px;
-  height: 44px;
-  border-radius: 6px;
-  background: linear-gradient(135deg, #1e293b, #0f172a);
+  width: 32px;
+  height: 32px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.16);
   color: #ffffff;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.15);
   flex-shrink: 0;
 }
 
 .b2b-title-row {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .b2b-page-title {
   margin: 0;
-  font-size: 22px;
-  color: #0f172a;
+  font-size: 16px;
+  color: #FFFFFF;
   letter-spacing: -0.02em;
 }
 

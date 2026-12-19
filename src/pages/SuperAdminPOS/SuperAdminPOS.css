@@ -1,11 +1,11 @@
 /* Super Admin Billing & POS CSS */
 .sa-pos-container {
-  padding: 16px 24px 40px;
-  max-width: 1680px;
+  padding: 10px 14px 20px;
+  max-width: 100%;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .sa-pos-header {
@@ -13,7 +13,18 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 10px;
+  background: #A84308;
+  border: 1px solid #8A3505;
+  border-radius: 5px;
+  padding: 8px 14px;
+  color: #FFFFFF;
+}
+
+.sa-pos-header h1,
+.sa-pos-header h2,
+.sa-pos-header .polaris-page-title {
+  color: #FFFFFF;
 }
 
 .sa-store-selector-box {
@@ -60,12 +71,12 @@
 /* Fast Barcode Scanner Header Box */
 .sa-barcode-scanner-bar {
   background: #ffffff;
-  border: 1px solid var(--polaris-border-subtle, #e1e3e5);
-  border-radius: 12px;
-  padding: 14px 20px;
+  border: 1px solid var(--polaris-border-subtle, #e2e8f0);
+  border-radius: 5px;
+  padding: 6px 10px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
 
@@ -74,18 +85,23 @@
   align-items: center;
   gap: 8px;
   background: #f8fafc;
-  border: 2px solid var(--primary-color, #0A2A1B);
-  border-radius: 10px;
-  padding: 8px 14px;
+  border: 1.5px solid var(--primary-color, #15803D);
+  border-radius: 5px;
+  padding: 0 10px;
+  height: 30px;
   flex: 1;
 }
 
 .sa-barcode-input-wrapper input {
-  border: none;
+  width: 100%;
+  height: 28px !important;
+  max-height: 28px !important;
+  line-height: 28px !important;
+  border: none !important;
+  box-shadow: none !important;
   background: transparent;
   outline: none;
-  font-size: 14px;
-  font-weight: 600;
-  width: 100%;
+  font-size: 12px;
+  font-weight: 500;
   color: #0f172a;
 }

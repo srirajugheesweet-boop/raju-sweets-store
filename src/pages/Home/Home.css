@@ -12,9 +12,9 @@
 }
 
 .home-title {
-  font-size: 28px;
-  font-weight: 800;
-  color: #1A0B48;
+  font-size: 26px;
+  font-weight: 600;
+  color: #0F172A;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -33,13 +33,13 @@
   left: 0;
   width: 100%;
   height: 3px;
-  background: #7B2CBF;
+  background: #A84308;
   border-radius: 2px;
 }
 
 .decoration-swirl {
-  font-size: 24px;
-  color: #F9D423;
+  font-size: 22px;
+  color: #A84308;
 }
 
 .tiles-grid {
@@ -51,13 +51,13 @@
 .nav-tile {
   text-decoration: none;
   background: #FFFFFF;
-  border-radius: 20px;
+  border-radius: 6px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 10px 25px rgba(0,0,0,0.05);
-  border: 1px solid #F0F4F8;
+  transition: all 0.2s ease;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  border: 1px solid #E2E8F0;
 }
 
 .nav-tile:hover {

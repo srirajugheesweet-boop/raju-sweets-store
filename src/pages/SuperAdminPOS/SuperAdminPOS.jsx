@@ -708,13 +708,13 @@ const SuperAdminPOS = () => {
     <div className="sa-pos-container">
       {/* Header Bar */}
       <div className="sa-pos-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: 'rgba(10,42,27,0.08)', color: 'var(--primary-color)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-            <CreditCard size={22} />
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+          <div style={{ width: '34px', height: '34px', borderRadius: '5px', background: 'rgba(255,255,255,0.16)', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <CreditCard size={18} />
           </div>
           <div>
-            <h1 style={{ fontSize: '22px', fontWeight: '700', margin: 0 }}>Billing & POS Terminal</h1>
-            <p style={{ margin: 0, fontSize: '13px', color: 'var(--polaris-text-subdued)' }}>
+            <h1 style={{ fontSize: '16px', fontWeight: '600', margin: 0, color: '#FFFFFF' }}>Billing & POS Terminal</h1>
+            <p style={{ margin: 0, fontSize: '11.5px', color: 'rgba(255,255,255,0.88)' }}>
               Create, park, and settle walk-in bills for any selected outlet store
             </p>
           </div>

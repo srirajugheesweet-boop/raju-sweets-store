@@ -1,4 +1,5 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { signOut } from 'firebase/auth';
 import { auth } from '../../config/firebase';
@@ -25,6 +26,8 @@ import {
   TrendingUp,
   Building2,
   PackageSearch,
+  ChevronsRight,
+  ChevronsLeft,
   X
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -58,10 +61,11 @@ export const menuItems = [
 ];
 
 
-const Sidebar = ({ isOpen, onClose }) => {
+const Sidebar = ({ isOpen, onClose, isCollapsed = true, onToggleCollapse }) => {
   const location = useLocation();
   const navigate = useNavigate();
   const menuRef = useRef(null);
+  const [hoverPopover, setHoverPopover] = useState(null);
 
   useEffect(() => {
     const savedScroll = sessionStorage.getItem('sidebar-scroll-pos');
@@ -70,8 +74,31 @@ const Sidebar = ({ isOpen, onClose }) => {
     }
   }, []);
 
+  useEffect(() => {
+    if (!isCollapsed) {
+      setHoverPopover(null);
+    }
+  }, [isCollapsed]);
+
   const handleScroll = (e) => {
     sessionStorage.setItem('sidebar-scroll-pos', e.target.scrollTop);
+    setHoverPopover(null);
+  };
+
+  const handleTooltipEnter = (e, label, badge) => {
+    if (!isCollapsed) return;
+    if (typeof window !== 'undefined' && window.innerWidth <= 1024) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    setHoverPopover({
+      label,
+      badge: badge || null,
+      top: rect.top + rect.height / 2,
+      left: rect.right + 10
+    });
+  };
+
+  const handleTooltipLeave = () => {
+    setHoverPopover(null);
   };
 
   const handleLogout = async () => {
@@ -86,73 +113,102 @@ const Sidebar = ({ isOpen, onClose }) => {
   };
 
   const handleItemClick = () => {
+    setHoverPopover(null);
     if (onClose) {
       onClose();
     }
   };
 
+  const renderSection = (sectionKey, title) => {
+    const items = menuItems.filter((item) => item.section === sectionKey);
+    return (
+      <>
+        <div className="sidebar-section-title">{title}</div>
+        {items.map((item) => {
+          const isActive = location.pathname.startsWith(item.path) && item.path !== '/';
+          return (
+            <Link
+              key={item.id}
+              to={item.path}
+              onClick={handleItemClick}
+              onMouseEnter={(e) => handleTooltipEnter(e, item.label, item.badge)}
+              onMouseLeave={handleTooltipLeave}
+              className={`sidebar-item ${isActive ? 'active' : ''}`}
+              aria-label={item.label}
+            >
+              {React.cloneElement(item.icon, { size: 18, className: 'sidebar-icon' })}
+              <span className="sidebar-label">{item.label}</span>
+              {item.badge && <span className="sidebar-badge">{item.badge}</span>}
+            </Link>
+          );
+        })}
+      </>
+    );
+  };
+
   return (
-    <aside className={`sidebar ${isOpen ? 'drawer-open' : ''}`}>
-      <div className="sidebar-header-mobile">
-        <span className="sidebar-mobile-title">Navigation</span>
-        <button className="sidebar-close-btn" onClick={onClose} aria-label="Close menu">
-          <X size={18} />
-        </button>
-      </div>
+    <>
+      <aside className={`sidebar ${isCollapsed ? 'collapsed' : 'expanded'} ${isOpen ? 'drawer-open' : ''}`}>
+        <div className="sidebar-header-mobile">
+          <span className="sidebar-mobile-title">Navigation</span>
+          <button className="sidebar-close-btn" onClick={onClose} aria-label="Close menu">
+            <X size={18} />
+          </button>
+        </div>
 
-      <div 
-        className="sidebar-menu" 
-        ref={menuRef} 
-        onScroll={handleScroll}
-      >
-        <div className="sidebar-section-title">Core Modules</div>
-        {menuItems.filter(item => item.section === 'core').map((item) => (
-          <Link 
-            key={item.id} 
-            to={item.path} 
-            onClick={handleItemClick}
-            className={`sidebar-item ${location.pathname.startsWith(item.path) && item.path !== '/' ? 'active' : ''}`}
+        <div className="sidebar-collapse-bar">
+          {!isCollapsed && <span className="sidebar-collapse-heading">Menu</span>}
+          <button
+            type="button"
+            className="sidebar-collapse-btn"
+            onClick={onToggleCollapse}
+            onMouseEnter={(e) => handleTooltipEnter(e, isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar')}
+            onMouseLeave={handleTooltipLeave}
+            aria-label={isCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
           >
-            {React.cloneElement(item.icon, { size: 18, className: 'sidebar-icon' })}
-            <span className="sidebar-label">{item.label}</span>
-            {item.badge && <span className="sidebar-badge">{item.badge}</span>}
-          </Link>
-        ))}
+            {isCollapsed ? <ChevronsRight size={17} /> : <ChevronsLeft size={17} />}
+          </button>
+        </div>
 
-        <div className="sidebar-section-title">Operations</div>
-        {menuItems.filter(item => item.section === 'operations').map((item) => (
-          <Link 
-            key={item.id} 
-            to={item.path} 
-            onClick={handleItemClick}
-            className={`sidebar-item ${location.pathname.startsWith(item.path) && item.path !== '/' ? 'active' : ''}`}
+        <div
+          className="sidebar-menu"
+          ref={menuRef}
+          onScroll={handleScroll}
+        >
+          {renderSection('core', 'Core Modules')}
+          {renderSection('operations', 'Operations')}
+          {renderSection('admin', 'Admin & Staff')}
+        </div>
+
+        <div className="sidebar-footer">
+          <button
+            onClick={handleLogout}
+            onMouseEnter={(e) => handleTooltipEnter(e, 'Logout')}
+            onMouseLeave={handleTooltipLeave}
+            className="sidebar-logout-btn"
+            aria-label="Logout"
           >
-            {React.cloneElement(item.icon, { size: 18, className: 'sidebar-icon' })}
-            <span className="sidebar-label">{item.label}</span>
-          </Link>
-        ))}
+            <LogOut size={18} />
+            <span className="sidebar-label">Logout</span>
+          </button>
+        </div>
+      </aside>
 
-        <div className="sidebar-section-title">Admin & Staff</div>
-        {menuItems.filter(item => item.section === 'admin').map((item) => (
-          <Link 
-            key={item.id} 
-            to={item.path} 
-            onClick={handleItemClick}
-            className={`sidebar-item ${location.pathname.startsWith(item.path) && item.path !== '/' ? 'active' : ''}`}
+      {hoverPopover &&
+        createPortal(
+          <div
+            className="sidebar-hover-popover"
+            style={{ top: `${hoverPopover.top}px`, left: `${hoverPopover.left}px` }}
+            role="tooltip"
           >
-            {React.cloneElement(item.icon, { size: 18, className: 'sidebar-icon' })}
-            <span className="sidebar-label">{item.label}</span>
-          </Link>
-        ))}
-      </div>
-
-      <div className="sidebar-footer">
-        <button onClick={handleLogout} className="sidebar-logout-btn">
-          <LogOut size={18} />
-          <span className="sidebar-label">Logout</span>
-        </button>
-      </div>
-    </aside>
+            <span>{hoverPopover.label}</span>
+            {hoverPopover.badge && (
+              <span className="sidebar-popover-badge">{hoverPopover.badge}</span>
+            )}
+          </div>,
+          document.body
+        )}
+    </>
   );
 };
 

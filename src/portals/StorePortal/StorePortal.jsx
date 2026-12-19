@@ -4617,7 +4617,7 @@ const StorePortal = () => {
                               fontSize: '12px',
                               fontWeight: '700',
                               border: isSelected ? '1.5px solid var(--primary-color)' : '1px solid #cbd5e1',
-                              background: isSelected ? '#e6f4ea' : '#f8fafc',
+                              background: isSelected ? '#DCFCE7' : '#f8fafc',
                               color: isSelected ? 'var(--primary-color)' : '#334155',
                               cursor: 'pointer'
                             }}

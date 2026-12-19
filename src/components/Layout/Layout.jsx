@@ -5,6 +5,7 @@ import './Layout.css';
 
 const Layout = ({ children }) => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
 
   const toggleSidebar = () => {
     setIsSidebarOpen(prev => !prev);
@@ -14,11 +15,20 @@ const Layout = ({ children }) => {
     setIsSidebarOpen(false);
   };
 
+  const toggleSidebarCollapse = () => {
+    setIsSidebarCollapsed(prev => !prev);
+  };
+
   return (
-    <div className={`layout-wrapper ${isSidebarOpen ? 'sidebar-open' : ''}`}>
+    <div className={`layout-wrapper ${isSidebarOpen ? 'sidebar-open' : ''} ${isSidebarCollapsed ? 'sidebar-is-collapsed' : 'sidebar-is-expanded'}`}>
       <Header toggleSidebar={toggleSidebar} isSidebarOpen={isSidebarOpen} />
       <div className="layout-body">
-        <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
+        <Sidebar
+          isOpen={isSidebarOpen}
+          onClose={closeSidebar}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={toggleSidebarCollapse}
+        />
         {isSidebarOpen && (
           <div className="sidebar-overlay" onClick={closeSidebar}></div>
         )}
@@ -31,4 +41,3 @@ const Layout = ({ children }) => {
 };
 
 export default Layout;
-

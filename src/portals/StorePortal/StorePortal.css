@@ -312,18 +312,18 @@
 
 .st-catalogue-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
 }
 
 @media (max-width: 1440px) {
   .st-catalogue-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
   }
 }
 
-@media (max-width: 1200px) {
+@media (max-width: 1180px) {
   .st-catalogue-grid {
     grid-template-columns: repeat(3, 1fr);
   }
@@ -352,21 +352,21 @@
 }
 
 .st-pos-item-card {
-  border: 1.5px solid #cbd5e1;
-  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 5px;
   overflow: hidden;
-  transition: all 0.2s ease;
-  background: #f8fafc;
+  transition: all 0.15s ease;
+  background: #ffffff;
 }
 
 .st-pos-item-card:hover {
   border-color: #94a3b8;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
 }
 
 .st-pos-item-img {
-  height: 100px;
+  height: 82px;
   position: relative;
   cursor: pointer;
   overflow: hidden;
